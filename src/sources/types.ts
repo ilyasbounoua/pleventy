@@ -1,3 +1,5 @@
+import type { Category } from "../lib/categories.ts";
+
 export type PriceType = "free" | "conditional" | "paid" | "unknown";
 
 export type Session = {
@@ -26,7 +28,7 @@ export type SourceEvent = {
   ageMin: number | null;
   ageMax: number | null;
   audienceText: string | null;
-  tags: string[];
+  categories: Category[];
 };
 
 export type Source = {

@@ -175,7 +175,7 @@ header .button:not(.primary) {
   background: url("/macaw.svg") center / contain;
 }
 
-.lang {
+.dropdown {
   position: relative;
 }
 
@@ -217,7 +217,8 @@ main.narrow {
 }
 
 label,
-legend {
+legend,
+.field > span {
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -236,7 +237,8 @@ legend {
   box-shadow: 0 10px 30px #0b2a1c33;
 }
 
-.filters > label {
+.filters > label,
+.filters > .field {
   display: grid;
   flex: 1 1 8.5rem;
   gap: 0.25rem;
@@ -254,15 +256,15 @@ legend {
   display: none;
 }
 
-.filters details {
+.filters .more {
   display: contents;
 }
 
-.filters details::details-content {
+.filters .more::details-content {
   flex-basis: 100%;
 }
 
-.filters details:not([open])::details-content {
+.filters .more:not([open])::details-content {
   display: none;
 }
 
@@ -275,7 +277,8 @@ legend {
   border: 0;
 }
 
-.filters fieldset label {
+.filters fieldset label,
+.categories label {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -283,7 +286,8 @@ legend {
   font-size: 1rem;
 }
 
-[type="radio"] {
+[type="radio"],
+[type="checkbox"] {
   min-height: 0;
   accent-color: var(--accent);
 }
@@ -294,6 +298,38 @@ summary {
 
 summary::-webkit-details-marker {
   display: none;
+}
+
+.categories summary {
+  justify-content: space-between;
+  width: 100%;
+  font-weight: 400;
+}
+
+.categories summary::after {
+  content: "▾";
+}
+
+.categories summary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.categories .menu {
+  right: auto;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0 1.25rem;
+  width: max-content;
+  max-width: calc(100vw - 14rem);
+  max-height: 27rem;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+}
+
+.categories label {
+  min-height: 2.5rem;
 }
 
 [aria-busy="true"] {
@@ -318,6 +354,7 @@ summary::-webkit-details-marker {
 }
 
 .map {
+  isolation: isolate;
   grid-column: 1 / -1;
   height: 24rem;
   overflow: hidden;
@@ -488,6 +525,19 @@ footer {
 }
 
 @media (max-width: 47rem) {
+  .categories {
+    position: static;
+  }
+
+  .categories .menu {
+    top: auto;
+    right: 1.25rem;
+    left: 1.25rem;
+    grid-template-columns: 1fr;
+    width: auto;
+    max-width: none;
+  }
+
   .hero {
     padding-bottom: 17rem;
   }
@@ -522,4 +572,10 @@ footer {
   header .primary {
     flex: 1;
   }
+}
+
+.sources {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
 }

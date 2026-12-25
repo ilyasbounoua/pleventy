@@ -1,4 +1,5 @@
 import type { PriceType } from "../sources/types.ts";
+import type { Category } from "./categories.ts";
 import { sql } from "./db.ts";
 import { type Filters, PAGE_SIZE } from "./filters.ts";
 
@@ -20,7 +21,7 @@ export type EventRow = {
   ageMin: number | null;
   ageMax: number | null;
   audienceText: string | null;
-  tags: string[];
+  categories: Category[];
   checkedAt: Date;
   nextSession: Date | null;
   isOneOff: boolean;
@@ -35,7 +36,8 @@ function position({ lat, lon }: Filters) {
 }
 
 function matching(filters: Filters) {
-  const { from, to, priceMin, priceMax, age, kind, place, radius } = filters;
+  const { from, to, priceMin, priceMax, age, kind, place, radius, categories } =
+    filters;
   const here = position(filters);
   return sql`
     FROM events e
@@ -57,6 +59,7 @@ function matching(filters: Filters) {
       ${priceMax === null ? sql`` : sql`AND (e.price_min <= ${priceMax} OR (e.price_min IS NULL AND (e.price_type <> 'paid' OR ${priceMax > 0})))`}
       ${place === null ? sql`` : sql`AND ${place} IN (e.city, e.postal_code)`}
       ${age === null ? sql`` : sql`AND coalesce(e.age_min, 0) <= ${age} AND coalesce(e.age_max, 999) >= ${age}`}
+      ${categories.length === 0 ? sql`` : sql`AND e.categories && ${categories}::text[]`}
       ${kind === null ? sql`` : sql`AND e.is_one_off = ${kind === "one-off"}`}
       ${here ? sql`AND ST_DWithin(e.location, ${here}, ${radius * 1000})` : sql``}
   `;
@@ -66,7 +69,7 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
   const here = position(filters);
   return sql<EventRow[]>`
     SELECT
-      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.tags,
+      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.categories,
       e.start_date::text AS "startDate", e.end_date::text AS "endDate",
       e.price_type AS "priceType", e.price_min::float8 AS "priceMin",
       e.price_max::float8 AS "priceMax", e.audience_text AS "audienceText",
@@ -104,6 +107,15 @@ export async function findPoints(filters: Filters): Promise<PointRow[]> {
       ST_X(e.location::geometry) AS lon, ST_Y(e.location::geometry) AS lat
     ${matching(filters)} AND e.location IS NOT NULL
     LIMIT 5000
+  `;
+}
+
+export async function findSourceStats() {
+  return sql<{ source: string; count: number; checkedAt: Date }[]>`
+    SELECT source, count(*)::int, max(checked_at) AS "checkedAt"
+    FROM events
+    WHERE status = 'approved' AND end_date >= (now() AT TIME ZONE ${TIMEZONE})::date
+    GROUP BY source
   `;
 }
 

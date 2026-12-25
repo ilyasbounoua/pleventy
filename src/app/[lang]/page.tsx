@@ -25,7 +25,7 @@ export default async function Home({
 
   const { page, ...criteria } = filters;
   const query = Object.entries(criteria).flatMap(([key, value]) =>
-    value === null ? [] : [[key, String(value)]],
+    value === null || String(value) === "" ? [] : [[key, String(value)]],
   );
   const search = (target: number) =>
     `?${new URLSearchParams([...query, ["page", String(target)]])}`;

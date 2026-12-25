@@ -35,6 +35,7 @@ test("reads structured event data", () => {
   assert.deepEqual(draft, {
     title: "Jazz & Soul",
     description: "",
+    category: "music",
     start: "2027-01-12T20:00",
     end: "2027-01-12T23:30",
     venue: "38Riv",

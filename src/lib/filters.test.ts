@@ -65,3 +65,12 @@ test("never starts in the past", () => {
   assert.equal(filters.from, today);
   assert.equal(filters.to, "2027-01-03");
 });
+
+test("keeps only known categories", () => {
+  const { categories } = parseFilters(
+    { categories: "music,nope,music,kids" },
+    today,
+  );
+  assert.deepEqual(categories, ["music", "kids"]);
+  assert.deepEqual(parseFilters({}, today).categories, []);
+});

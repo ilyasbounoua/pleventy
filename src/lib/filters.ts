@@ -1,3 +1,5 @@
+import { type Category, isCategory } from "./categories.ts";
+
 export const PAGE_SIZE = 20;
 
 export function currentDay(timeZone: string) {
@@ -15,6 +17,7 @@ export type Filters = {
   priceMax: number | null;
   age: number | null;
   kind: Kind | null;
+  categories: Category[];
   place: string | null;
   lat: number | null;
   lon: number | null;
@@ -63,6 +66,10 @@ export function parseFilters(params: SearchParams, today: string): Filters {
       params.kind === "one-off" || params.kind === "ongoing"
         ? params.kind
         : null,
+    categories:
+      typeof params.categories === "string"
+        ? [...new Set(params.categories.split(",").filter(isCategory))]
+        : [],
     place:
       !located && typeof params.place === "string" && params.place
         ? params.place

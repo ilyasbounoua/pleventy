@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS events (
   age_min integer,
   age_max integer,
   audience_text text,
-  tags text[] NOT NULL DEFAULT '{}',
+  categories text[] NOT NULL DEFAULT '{other}',
   checked_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
   review_reason text,

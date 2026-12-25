@@ -2,6 +2,7 @@ import type { EventRow } from "@/lib/events";
 import { createFormatter } from "@/lib/format";
 import { type Lang, messages } from "@/lib/i18n";
 import { illustration } from "@/lib/illustration";
+import { COMMUNITY, sourceName } from "@/sources/catalog";
 import { ReportButton } from "./report-button";
 
 const TONES = 4;
@@ -19,7 +20,7 @@ export function EventCard({ lang, event }: { lang: Lang; event: EventRow }) {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <path d={illustration(event.tags)} fillRule="evenodd" />
+        <path d={illustration(event.categories)} fillRule="evenodd" />
       </svg>
       <div className="content">
         <p className="date">{format.date(event)}</p>
@@ -43,11 +44,11 @@ export function EventCard({ lang, event }: { lang: Lang; event: EventRow }) {
           <strong>{format.price(event)}</strong> · {format.age(event)}
         </p>
         <p className="muted small">
-          {event.source === "community"
+          {event.source === COMMUNITY
             ? t.communitySource(checked)
-            : t.source(checked)}
+            : t.source(sourceName(event.source), checked)}
         </p>
-        {event.source === "community" && (
+        {event.source === COMMUNITY && (
           <ReportButton id={event.id} label={t.report} done={t.reported} />
         )}
       </div>

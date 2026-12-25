@@ -1,9 +1,11 @@
+import { type Category, isCategory } from "./categories.ts";
 import type { Draft } from "./extract.ts";
 import { parsePlace } from "./parse.ts";
 
 export type Submission = {
   title: string;
   summary: string | null;
+  category: Category;
   start: string;
   end: string | null;
   venue: string;
@@ -80,6 +82,7 @@ export function parseSubmission(
     value: {
       title,
       summary: draft.description.trim().slice(0, 600) || null,
+      category: isCategory(draft.category) ? draft.category : "other",
       start: draft.start,
       end: draft.end || null,
       venue,

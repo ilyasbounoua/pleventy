@@ -1,3 +1,5 @@
+import type { Category } from "./categories.ts";
+
 const PATHS = {
   music:
     "M150 25a50 50 0 1 0 .1 0M150 60a15 15 0 1 0 .1 0M225 30v70a14 14 0 1 1-10-13V20l45-10v65a14 14 0 1 1-10-13V25z",
@@ -14,22 +16,26 @@ const PATHS = {
     "M147 0h6v42h-6zM147 88h6v42h-6zM78 62h46v6H78zM176 62h46v6h-46zM98 14l33 33-4 4-33-33zM202 14l-33 33 4 4 33-33zM98 116l33-33-4-4-33 33zM202 116l-33-33 4-4 33 33zM40 25a7 7 0 1 0 .1 0M262 85a9 9 0 1 0 .1 0M250 25a5 5 0 1 0 .1 0M52 95a6 6 0 1 0 .1 0",
 };
 
-const KINDS: [keyof typeof PATHS, string[]][] = [
-  ["music", ["Concert", "Spectacle musical"]],
-  ["stage", ["Théâtre", "Humour", "Cirque", "Danse"]],
-  [
-    "art",
-    ["Expo", "Peinture", "Photo", "Art contemporain", "Street-art", "BD"],
-  ],
-  ["sport", ["Sport", "Santé"]],
-  ["walk", ["Balade urbaine", "Nature"]],
-  ["workshop", ["Atelier"]],
-  ["book", ["Littérature", "Conférence", "Histoire", "Sciences"]],
-];
+const PICTURES: Partial<Record<Category, keyof typeof PATHS>> = {
+  music: "music",
+  theatre: "stage",
+  comedy: "stage",
+  dance: "stage",
+  circus: "stage",
+  cinema: "stage",
+  exhibition: "art",
+  sport: "sport",
+  wellbeing: "sport",
+  walk: "walk",
+  nature: "walk",
+  history: "walk",
+  workshop: "workshop",
+  books: "book",
+  talk: "book",
+  science: "book",
+};
 
-export function illustration(tags: string[]) {
-  const kind = KINDS.find(([, names]) =>
-    names.some((name) => tags.includes(name)),
-  );
-  return PATHS[kind?.[0] ?? "party"];
+export function illustration(categories: Category[]) {
+  const pictures = categories.flatMap((category) => PICTURES[category] ?? []);
+  return PATHS[pictures[0] ?? "party"];
 }

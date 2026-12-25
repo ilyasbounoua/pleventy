@@ -8,9 +8,12 @@ import {
   useState,
   useTransition,
 } from "react";
+import { CATEGORIES } from "@/lib/categories";
 import type { Place } from "@/lib/events";
 import type { Filters } from "@/lib/filters";
 import { type Lang, localPath, messages } from "@/lib/i18n";
+
+import { Dropdown } from "./dropdown";
 
 type Location = { place: string } | { lat: string; lon: string };
 
@@ -41,6 +44,13 @@ export function FilterBar({
   );
   const [showMore] = useState(filters.kind !== null);
   const located = "lat" in location;
+  const { categories } = filters;
+  const chosen =
+    categories.length === 0
+      ? t.allCategories
+      : categories.length === 1
+        ? t.categories[categories[0]]
+        : t.chosen(categories.length);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -48,7 +58,11 @@ export function FilterBar({
     clearTimeout(timer.current);
     if (!form.current) return;
     const query = new URLSearchParams();
-    const values = Object.fromEntries(new FormData(form.current));
+    const data = new FormData(form.current);
+    const values = {
+      ...Object.fromEntries(data),
+      categories: data.getAll("categories").join(","),
+    };
     for (const [key, value] of Object.entries({ ...values, ...newLocation })) {
       if (typeof value === "string" && value) query.set(key, value);
     }
@@ -56,6 +70,13 @@ export function FilterBar({
     startTransition(() =>
       router.replace(`${localPath(lang)}?${query}`, { scroll: false }),
     );
+  }
+
+  function clearCategories() {
+    const boxes =
+      form.current?.querySelectorAll<HTMLInputElement>("[name=categories]");
+    for (const box of boxes ?? []) box.checked = false;
+    apply(location);
   }
 
   function dateInputs() {
@@ -159,6 +180,29 @@ export function FilterBar({
           />
         </label>
       )}
+      <div className="field">
+        <span>{t.category}</span>
+        <Dropdown
+          className="categories"
+          label={`${t.category} : ${chosen}`}
+          summary={<span>{chosen}</span>}
+        >
+          {CATEGORIES.map((category) => (
+            <label key={category}>
+              <input
+                type="checkbox"
+                name="categories"
+                value={category}
+                defaultChecked={categories.includes(category)}
+              />
+              {t.categories[category]}
+            </label>
+          ))}
+          <button type="button" onClick={clearCategories}>
+            {t.clear}
+          </button>
+        </Dropdown>
+      </div>
       <label>
         {t.from}
         <input
@@ -209,7 +253,7 @@ export function FilterBar({
           defaultValue={filters.age ?? ""}
         />
       </label>
-      <details open={showMore}>
+      <details className="more" open={showMore}>
         <summary className="button">{t.moreFilters}</summary>
         <fieldset>
           <legend>{t.kind}</legend>

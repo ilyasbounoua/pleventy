@@ -22,7 +22,7 @@ async function importSource(source: Source) {
         source, source_id, status, url, title, summary, venue, address,
         city, postal_code, location,
         start_date, end_date, has_sessions, is_one_off, price_type, price_min, price_max,
-        price_text, age_min, age_max, audience_text, tags
+        price_text, age_min, age_max, audience_text, categories
       )
       SELECT
         ${source.id}, event->>'sourceId', 'approved', event->>'url',
@@ -34,7 +34,7 @@ async function importSource(source: Source) {
         event->>'priceType', (event->>'priceMin')::numeric,
         (event->>'priceMax')::numeric, event->>'priceText',
         (event->>'ageMin')::int, (event->>'ageMax')::int, event->>'audienceText',
-        ARRAY(SELECT jsonb_array_elements_text(event->'tags'))
+        ARRAY(SELECT jsonb_array_elements_text(event->'categories'))
       FROM incoming
       ON CONFLICT (source, source_id) DO UPDATE SET
         url = excluded.url, title = excluded.title, summary = excluded.summary,
@@ -46,7 +46,7 @@ async function importSource(source: Source) {
         price_type = excluded.price_type, price_min = excluded.price_min,
         price_max = excluded.price_max, price_text = excluded.price_text,
         age_min = excluded.age_min, age_max = excluded.age_max,
-        audience_text = excluded.audience_text, tags = excluded.tags,
+        audience_text = excluded.audience_text, categories = excluded.categories,
         checked_at = now()
     `;
     await tx`DELETE FROM events WHERE source = ${source.id} AND checked_at < now()`;

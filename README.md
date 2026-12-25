@@ -28,7 +28,7 @@ npm run review -- reject <id> <reason>
 
 ## Adding a source
 
-Implement `Source` in `src/sources/` and register it in `src/import.ts`.
+Implement `Source` in `src/sources/`, register it in `src/import.ts` and describe it in `src/sources/catalog.ts`.
 
 ## Data
 

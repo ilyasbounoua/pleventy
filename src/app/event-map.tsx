@@ -118,8 +118,13 @@ export function EventMap({ label, search }: { label: string; search: string }) {
         center: PARIS,
         zoom: 11,
         cooperativeGestures: true,
+        attributionControl: { compact: true },
       });
       created = view;
+      view
+        .getContainer()
+        .querySelector(".maplibregl-ctrl-attrib")
+        ?.classList.add("maplibregl-compact");
       view.addControl(new NavigationControl({ showCompass: false }));
 
       view.on("load", () => {

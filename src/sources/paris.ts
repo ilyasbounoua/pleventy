@@ -1,3 +1,4 @@
+import { type Category, categorize } from "../lib/categories.ts";
 import {
   htmlToText,
   parseAudience,
@@ -14,6 +15,44 @@ const PRICE_TYPES: Record<string, PriceType> = {
   gratuit: "free",
   "gratuit sous condition": "conditional",
   payant: "paid",
+};
+
+const CATEGORIES: Record<string, Category> = {
+  Concert: "music",
+  "Spectacle musical": "music",
+  Festival: "festival",
+  Théâtre: "theatre",
+  Humour: "comedy",
+  Danse: "dance",
+  Cirque: "circus",
+  Expo: "exhibition",
+  "Art contemporain": "exhibition",
+  Peinture: "exhibition",
+  Photo: "exhibition",
+  "Street-art": "exhibition",
+  Ecrans: "cinema",
+  Littérature: "books",
+  BD: "books",
+  Conférence: "talk",
+  Sciences: "science",
+  Innovation: "science",
+  Numérique: "science",
+  Histoire: "history",
+  Atelier: "workshop",
+  Loisirs: "leisure",
+  Sport: "sport",
+  Santé: "wellbeing",
+  Prévention: "wellbeing",
+  "Balade urbaine": "walk",
+  Nature: "nature",
+  Gourmand: "food",
+  Salon: "market",
+  Brocante: "market",
+  Nuit: "nightlife",
+  Enfants: "kids",
+  Solidarité: "solidarity",
+  Handicap: "solidarity",
+  LGBT: "lgbt",
 };
 
 type ParisRecord = {
@@ -65,10 +104,10 @@ function toEvent(record: ParisRecord): SourceEvent {
     ageMin: age.min,
     ageMax: age.max,
     audienceText: record.audience,
-    tags: (record.qfap_tags ?? "")
-      .split(";")
-      .map((tag) => tag.trim())
-      .filter(Boolean),
+    categories: categorize(
+      (record.qfap_tags ?? "").split(";").map((tag) => tag.trim()),
+      CATEGORIES,
+    ),
   };
 }
 

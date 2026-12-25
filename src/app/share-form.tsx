@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CATEGORIES } from "@/lib/categories";
 import type { Draft } from "@/lib/extract";
 import { type Lang, messages } from "@/lib/i18n";
 import { type ShareState, shareEvent } from "./actions";
@@ -54,6 +55,16 @@ export function ShareForm({ lang }: { lang: Lang }) {
               maxLength={600}
               defaultValue={draft.description}
             />
+          </label>
+          <label>
+            {t.shareCategory}
+            <select name="category" defaultValue={draft.category || "other"}>
+              {CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {t.categories[category]}
+                </option>
+              ))}
+            </select>
           </label>
           <div className="row">
             {field("start", t.start, {

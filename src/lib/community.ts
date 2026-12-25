@@ -56,7 +56,7 @@ export async function saveSubmission(
       INSERT INTO events (
         source, source_id, url, title, summary, venue, address, city,
         postal_code, location, start_date, end_date, has_sessions, is_one_off,
-        price_type, price_min, price_max, age_min, age_max
+        price_type, price_min, price_max, age_min, age_max, categories
       ) VALUES (
         'community', ${id}, ${url}, ${event.title}, ${event.summary},
         ${event.venue}, ${event.address}, ${event.city}, ${event.postalCode},
@@ -64,7 +64,7 @@ export async function saveSubmission(
         ${event.start}::timestamp::date,
         ${event.end ?? event.start}::timestamp::date, true, true,
         ${event.priceType}, ${event.priceMin}, ${event.priceMax},
-        ${event.ageMin}, ${event.ageMax}
+        ${event.ageMin}, ${event.ageMax}, ${[event.category]}
       )
       RETURNING id
     `;
@@ -108,7 +108,7 @@ export async function listToReview() {
   return sql`
     SELECT
       e.source_id AS id, e.status, e.reports, e.url, e.title, e.summary,
-      e.venue, e.address, e.price_type, e.price_min, e.price_max,
+      e.categories, e.venue, e.address, e.price_type, e.price_min, e.price_max,
       e.age_min, e.age_max,
       to_char(s.starts_at AT TIME ZONE ${TIMEZONE}, 'YYYY-MM-DD HH24:MI') AS start
     FROM events e JOIN sessions s ON s.event_id = e.id

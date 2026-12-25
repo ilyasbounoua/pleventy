@@ -1,8 +1,10 @@
+import type { Category } from "./categories.ts";
 import { htmlToText, parsePrice } from "./parse.ts";
 
 export type Draft = {
   title: string;
   description: string;
+  category: "" | Category;
   start: string;
   end: string;
   venue: string;
@@ -19,6 +21,7 @@ export type Draft = {
 export const EMPTY_DRAFT: Draft = {
   title: "",
   description: "",
+  category: "",
   start: "",
   end: "",
   venue: "",
@@ -30,6 +33,23 @@ export const EMPTY_DRAFT: Draft = {
   priceMax: "",
   ageMin: "",
   ageMax: "",
+};
+
+const TYPES: Record<string, Category> = {
+  MusicEvent: "music",
+  Festival: "festival",
+  TheaterEvent: "theatre",
+  ComedyEvent: "comedy",
+  DanceEvent: "dance",
+  ExhibitionEvent: "exhibition",
+  VisualArtsEvent: "exhibition",
+  ScreeningEvent: "cinema",
+  LiteraryEvent: "books",
+  EducationEvent: "workshop",
+  SportsEvent: "sport",
+  FoodEvent: "food",
+  SaleEvent: "market",
+  ChildrensEvent: "kids",
 };
 
 type Json = Record<string, unknown>;
@@ -133,6 +153,11 @@ function readStructured(event: Json): Partial<Draft> {
   return {
     title: text(event.name),
     description: text(event.description, 600),
+    category:
+      [event["@type"]]
+        .flat()
+        .map((type) => TYPES[String(type)])
+        .find(Boolean) ?? "",
     start,
     end: sameEvening(start, end) ? end : "",
     venue: text(place.name),
