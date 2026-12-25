@@ -1,14 +1,23 @@
-export function createLimiter(max: number, windowMs: number) {
-  const uses = new Map<string, number[]>();
-  return (key: string, now = Date.now(), record = true) => {
-    for (const [name, times] of uses) {
-      if (now - times[times.length - 1] >= windowMs) uses.delete(name);
-    }
-    const recent = (uses.get(key) ?? []).filter(
-      (time) => now - time < windowMs,
-    );
-    if (recent.length >= max) return false;
-    if (record) uses.set(key, [...recent, now]);
-    return true;
+import { createHash } from "node:crypto";
+import { sql } from "./db.ts";
+
+export function createLimiter(name: string, max: number, windowMs: number) {
+  return async (key: string, record = true) => {
+    const id = createHash("sha256").update(`${name} ${key}`).digest("hex");
+    return sql.begin(async (tx) => {
+      await tx`SELECT pg_advisory_xact_lock(hashtextextended(${id}, 0))`;
+      await tx`DELETE FROM uses WHERE expires_at <= now()`;
+      const [{ count }] = await tx<{ count: number }[]>`
+        SELECT count(*)::int FROM uses WHERE id = ${id}
+      `;
+      if (count >= max) return false;
+      if (record) {
+        await tx`
+          INSERT INTO uses (id, expires_at)
+          VALUES (${id}, now() + ${windowMs} * interval '1 millisecond')
+        `;
+      }
+      return true;
+    });
   };
 }

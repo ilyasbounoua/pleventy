@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { findPlaces } from "@/lib/events";
 import { isLang, messages } from "@/lib/i18n";
+import { EMAIL_ENABLED } from "@/lib/mailer";
 import { EmailForm } from "../../email-form";
 import { Footer } from "../../footer";
 import { Header } from "../../header";
@@ -10,7 +11,7 @@ export default async function EmailPage({
   searchParams,
 }: PageProps<"/[lang]/email">) {
   const { lang } = await params;
-  if (!isLang(lang)) notFound();
+  if (!isLang(lang) || !EMAIL_ENABLED) notFound();
   const t = messages[lang];
   const { unsubscribed } = await searchParams;
   return (

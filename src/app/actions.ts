@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { type Category, readSkipped } from "@/lib/categories";
 import { reportEvent, saveSubmission } from "@/lib/community";
 import { findPlaces } from "@/lib/events";
@@ -9,8 +10,10 @@ import { type Draft, EMPTY_DRAFT, extractDraft } from "@/lib/extract";
 import { TIMEZONE } from "@/lib/filters";
 import { geocode } from "@/lib/geocode";
 import { isLang, localPath } from "@/lib/i18n";
+import { createLimiter } from "@/lib/limit";
 import { readEmail } from "@/lib/newsletter";
 import { checkCity, saveCityRequest } from "@/lib/place-requests";
+import { reviewPending } from "@/lib/review-pending";
 import { fetchPage, parsePublicUrl } from "@/lib/safe-fetch";
 import { type DraftError, parseSubmission } from "@/lib/submission";
 import {
@@ -34,14 +37,10 @@ export type ShareState = {
   duplicate?: { title: string; url: string };
 };
 
-const FETCHES_PER_MINUTE = 30;
-let recentFetches: number[] = [];
+const allowFetch = createLimiter("fetch", 30, 60_000);
 
 async function readLink(url: string) {
-  const now = Date.now();
-  recentFetches = recentFetches.filter((time) => now - time < 60_000);
-  if (recentFetches.length >= FETCHES_PER_MINUTE) return "busy";
-  recentFetches.push(now);
+  if (!(await allowFetch("all"))) return "busy";
   return { html: await fetchPage(url) };
 }
 
@@ -90,6 +89,7 @@ export async function shareEvent(
   if (saved.result === "duplicate") {
     return { url, draft, errors: [], duplicate: saved };
   }
+  after(() => reviewPending(saved.id));
   const lang = readField(data, "lang");
   redirect(localPath(isLang(lang) ? lang : "fr", `/share/${saved.id}`));
 }

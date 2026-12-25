@@ -5,13 +5,14 @@ import type { Email } from "./newsletter.ts";
 const { SMTP_URL, MAIL_FROM = "Pleventy <hello@example.com>" } = process.env;
 const LOCAL_INBOX = ".mail";
 
+const { SITE_URL: site, VERCEL_PROJECT_PRODUCTION_URL: host } = process.env;
+
 export const SITE_URL = (
-  process.env.SITE_URL ?? "http://localhost:3000"
+  site ?? (host ? `https://${host}` : "http://localhost:3000")
 ).replace(/\/$/, "");
 
-if (!SMTP_URL && !SITE_URL.startsWith("http://localhost")) {
-  throw new Error("SMTP_URL is not set");
-}
+export const EMAIL_ENABLED =
+  Boolean(SMTP_URL) || SITE_URL.startsWith("http://localhost");
 
 const transport = SMTP_URL
   ? createTransport(SMTP_URL)
@@ -22,6 +23,7 @@ export async function sendEmail(
   email: Email,
   unsubscribeUrl?: string,
 ) {
+  if (!EMAIL_ENABLED) throw new Error("SMTP_URL is not set");
   const sent = await transport.sendMail({
     from: MAIL_FROM,
     to,

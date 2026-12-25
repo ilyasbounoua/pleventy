@@ -5,10 +5,10 @@ import { type City, parsePlaceRequest, pickCity } from "./places.ts";
 
 const HOUR_MS = 3_600_000;
 
-const allowLookup = createLimiter(2000, HOUR_MS);
-const allowCheck = createLimiter(100, HOUR_MS);
-const allowRequest = createLimiter(10, HOUR_MS);
-const allowRepeat = createLimiter(1, 24 * HOUR_MS);
+const allowLookup = createLimiter("lookup", 2000, HOUR_MS);
+const allowCheck = createLimiter("check", 100, HOUR_MS);
+const allowRequest = createLimiter("request", 10, HOUR_MS);
+const allowRepeat = createLimiter("repeat", 1, 24 * HOUR_MS);
 
 export type PlaceAnswer =
   | { result: "found" | "requested"; name: string }
@@ -26,26 +26,26 @@ async function findCity(name: string, language: Lang) {
 async function lookUp(value: string, lang: Lang) {
   const search = parsePlaceRequest(value);
   if (!search) return null;
-  if (!allowLookup("all")) return undefined;
+  if (!(await allowLookup("all"))) return undefined;
   return findCity(search, lang).catch(() => undefined);
 }
 
-function describe(
+async function describe(
   city: City | null | undefined,
-  isNew: (city: City) => boolean,
-): PlaceAnswer {
+  isNew: (city: City) => Promise<boolean>,
+): Promise<PlaceAnswer> {
   if (!city) return { result: city === null ? "unknown" : "busy" };
   return {
-    result: isNew(city) ? "found" : "requested",
+    result: (await isNew(city)) ? "found" : "requested",
     name: `${city.name}, ${city.country}`,
   };
 }
 
 export async function checkCity(value: string, lang: Lang, visitor: string) {
-  const city = allowCheck(visitor) ? await lookUp(value, lang) : undefined;
-  return describe(city, ({ id }) =>
-    allowRepeat(`${visitor} ${id}`, Date.now(), false),
-  );
+  const city = (await allowCheck(visitor))
+    ? await lookUp(value, lang)
+    : undefined;
+  return describe(city, ({ id }) => allowRepeat(`${visitor} ${id}`, false));
 }
 
 export async function saveCityRequest(
@@ -53,8 +53,12 @@ export async function saveCityRequest(
   lang: Lang,
   visitor: string,
 ) {
-  const city = allowRequest(visitor) ? await lookUp(value, lang) : undefined;
-  const answer = describe(city, ({ id }) => allowRepeat(`${visitor} ${id}`));
+  const city = (await allowRequest(visitor))
+    ? await lookUp(value, lang)
+    : undefined;
+  const answer = await describe(city, ({ id }) =>
+    allowRepeat(`${visitor} ${id}`),
+  );
   if (city && answer.result === "found") {
     await sql`
       INSERT INTO place_requests (id, name, country)

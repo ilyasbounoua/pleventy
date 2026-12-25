@@ -1,8 +1,17 @@
 import { htmlToText } from "./parse.ts";
 import { simplify } from "./places.ts";
 
-const MODEL = process.env.REVIEW_MODEL ?? "qwen3:4b";
-const OLLAMA_URL = process.env.OLLAMA_URL ?? "http://127.0.0.1:11434";
+const {
+  CLOUDFLARE_ACCOUNT_ID,
+  CLOUDFLARE_API_TOKEN,
+  OLLAMA_URL = "http://127.0.0.1:11434",
+} = process.env;
+const API = CLOUDFLARE_API_TOKEN
+  ? `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1`
+  : `${OLLAMA_URL}/v1`;
+const MODEL =
+  process.env.REVIEW_MODEL ??
+  (CLOUDFLARE_API_TOKEN ? "@cf/qwen/qwen3-30b-a3b-fp8" : "qwen3:4b");
 const PAGE_CHARS = 2500;
 const MIN_TITLE_MATCH = 0.6;
 
@@ -110,31 +119,42 @@ export function mentionsDate(start: string, page: string) {
   ].some((pattern) => new RegExp(pattern, "iu").test(page));
 }
 
+const SCHEMA = {
+  type: "object",
+  properties: {
+    invitation: { type: "string", maxLength: 200 },
+    category: { type: "string", enum: CATEGORIES },
+  },
+  required: ["invitation", "category"],
+  additionalProperties: false,
+};
+
 async function classify(content: object): Promise<Category> {
-  const response = await fetch(`${OLLAMA_URL}/api/chat`, {
+  const response = await fetch(`${API}/chat/completions`, {
     method: "POST",
-    signal: AbortSignal.timeout(180_000),
+    signal: AbortSignal.timeout(60_000),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${CLOUDFLARE_API_TOKEN ?? "local"}`,
+    },
     body: JSON.stringify({
       model: MODEL,
-      stream: false,
-      think: false,
-      options: { temperature: 0, num_ctx: 4096, num_predict: 300 },
-      format: {
-        type: "object",
-        properties: {
-          invitation: { type: "string", maxLength: 200 },
-          category: { enum: CATEGORIES },
-        },
-        required: ["invitation", "category"],
+      temperature: 0,
+      max_tokens: 1000,
+      reasoning_effort: "none",
+      response_format: {
+        type: "json_schema",
+        json_schema: { name: "review", strict: true, schema: SCHEMA },
       },
       messages: [
         { role: "system", content: INSTRUCTIONS },
-        { role: "user", content: JSON.stringify(content) },
+        { role: "user", content: `${JSON.stringify(content)} /no_think` },
       ],
     }),
   });
-  if (!response.ok) throw new Error(`Ollama: HTTP ${response.status}`);
-  const { category } = JSON.parse((await response.json()).message.content);
+  if (!response.ok) throw new Error(`Review model: HTTP ${response.status}`);
+  const { choices } = await response.json();
+  const { category } = JSON.parse(choices[0].message.content);
   return CATEGORIES.includes(category) ? category : "unclear";
 }
 

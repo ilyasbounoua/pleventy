@@ -8,9 +8,9 @@ import { linkEmail, manageUrl } from "./newsletter.ts";
 
 const HOUR_MS = 3_600_000;
 
-const allowAll = createLimiter(200, HOUR_MS);
-const allowVisitor = createLimiter(10, HOUR_MS);
-const allowAddress = createLimiter(3, 24 * HOUR_MS);
+const allowAll = createLimiter("subscribe", 200, HOUR_MS);
+const allowVisitor = createLimiter("subscribe-visitor", 10, HOUR_MS);
+const allowAddress = createLimiter("subscribe-address", 3, 24 * HOUR_MS);
 
 export type Choices = {
   lang: Lang;
@@ -30,9 +30,11 @@ export async function subscribe(
   { lang, place, skipped }: Choices,
   visitor: string,
 ): Promise<"sent" | "busy" | "failed"> {
-  if (!allowVisitor(visitor) || !allowAddress(email) || !allowAll("all")) {
-    return "busy";
-  }
+  const allowed =
+    (await allowVisitor(visitor)) &&
+    (await allowAddress(email)) &&
+    (await allowAll("all"));
+  if (!allowed) return "busy";
   await deleteUnconfirmed();
   const [{ token, confirmed }] = await sql<Subscriber[]>`
     INSERT INTO subscribers (email, token, lang, place, skipped_categories)

@@ -69,3 +69,12 @@ CREATE TABLE IF NOT EXISTS subscribers (
   sent_for date,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE TABLE IF NOT EXISTS uses (
+  id text NOT NULL,
+  expires_at timestamptz NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS uses_id_idx ON uses (id);
+
+CREATE INDEX IF NOT EXISTS uses_expires_at_idx ON uses (expires_at);
