@@ -24,7 +24,8 @@ const fr = {
   metaDescription:
     "Des événements autour de vous, filtrés par lieu, date, catégorie, prix et âge.",
   tagline: "Que faire autour de vous ?",
-  coverage: "Pour l'instant, à Paris et en Île-de-France.",
+  coverage:
+    "Pour l'instant : Île-de-France, Marseille, Lyon, Toulouse, Nantes, Bordeaux et Lille.",
   search: "Chercher",
   searchExample: "Concert jazz ce week-end, gratuit…",
   chooseLang: "Choisir la langue",
@@ -185,7 +186,8 @@ const en: typeof fr = {
   metaDescription:
     "Events around you, filtered by place, date, category, price and age.",
   tagline: "What's on around you?",
-  coverage: "For now, in Paris and its region.",
+  coverage:
+    "For now: Paris and its region, Marseille, Lyon, Toulouse, Nantes, Bordeaux and Lille.",
   search: "Search",
   searchExample: "Free jazz concert this weekend…",
   chooseLang: "Choose a language",

@@ -12,7 +12,11 @@ export function EventCard({ lang, event }: { lang: Lang; event: EventRow }) {
   const t = messages[lang];
   const format = createFormatter(lang);
   const checked = format.day(event.checkedAt);
-  const place = event.venue ?? event.address;
+  const place = [event.venue ?? event.address, event.city]
+    .filter(
+      (part, index, [first]) => part && (index === 0 || !first?.includes(part)),
+    )
+    .join(", ");
   return (
     <li className="card">
       <svg

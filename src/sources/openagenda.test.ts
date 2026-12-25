@@ -35,12 +35,11 @@ test("guesses categories from the text, then from the venue", () => {
   assert.deepEqual(inferCategories("Machin", "Salle"), ["other"]);
 });
 
-test("drops positions outside the region", () => {
-  assert.deepEqual(readPosition({ lat: 48.89, lon: 2.36 }), {
-    lat: 48.89,
-    lon: 2.36,
-  });
-  assert.deepEqual(readPosition({ lat: 4.52, lon: 5.46 }), {
+test("drops positions outside the area", () => {
+  const bounds = { south: 48.1, north: 49.25, west: 1.4, east: 3.6 };
+  const paris = { lat: 48.89, lon: 2.36 };
+  assert.deepEqual(readPosition(paris, bounds), paris);
+  assert.deepEqual(readPosition({ lat: 4.52, lon: 5.46 }, bounds), {
     lat: null,
     lon: null,
   });

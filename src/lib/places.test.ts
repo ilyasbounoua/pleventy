@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parsePlaceRequest, pickCity, searchPlaces } from "./places.ts";
+import {
+  districtNumber,
+  parsePlaceRequest,
+  pickCity,
+  searchPlaces,
+} from "./places.ts";
 
 const places = ["Paris", "Paris 11e", "Cormeilles-en-Parisis", "Évry"].map(
   (label) => ({ value: label === "Paris 11e" ? "75011" : label, label }),
@@ -51,4 +56,12 @@ test("accepts only real cities with the requested name", () => {
     null,
   );
   assert.equal(pickCity(undefined, "asdfgh"), null);
+});
+
+test("numbers the districts of Paris, Lyon and Marseille", () => {
+  assert.equal(districtNumber("Paris", "75011"), 11);
+  assert.equal(districtNumber("Lyon", "69003"), 3);
+  assert.equal(districtNumber("Marseille", "13016"), 16);
+  assert.equal(districtNumber("Marseille", "13090"), null);
+  assert.equal(districtNumber("Nantes", "44000"), null);
 });

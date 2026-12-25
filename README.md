@@ -7,11 +7,11 @@
 [![Live: pleventy.vercel.app](https://img.shields.io/badge/live-pleventy.vercel.app-1857B8?style=for-the-badge&labelColor=0F5A3D)](https://pleventy.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/ilyasbounoua/pleventy/ci.yml?branch=master&label=CI&style=for-the-badge&labelColor=0F5A3D)](https://github.com/ilyasbounoua/pleventy/actions/workflows/ci.yml)
 [![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-C8161D?style=for-the-badge&labelColor=0F5A3D)](LICENSE)
-![Coverage: Paris and its region](https://img.shields.io/badge/coverage-Paris_and_its_region-E8C95A?style=for-the-badge&labelColor=0F5A3D)
+![Coverage: 7 French cities](https://img.shields.io/badge/coverage-7_French_cities-E8C95A?style=for-the-badge&labelColor=0F5A3D)
 
 </div>
 
-A free and open source website that gathers the events around you in one place, starting with Paris and its region.
+A free and open source website that gathers the events around you in one place, starting with Paris and its region, Marseille, Lyon, Toulouse, Nantes, Bordeaux and Lille.
 
 No ads, no account.
 
@@ -68,6 +68,7 @@ Events:
 
 - [Que faire à Paris](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/), Ville de Paris, ODbL
 - [OpenAgenda, Île-de-France](https://data.iledefrance.fr/explore/dataset/evenements-publics-cibul/), Licence Ouverte 2.0
+- [OpenAgenda, France](https://public.opendatasoft.com/explore/dataset/evenements-publics-openagenda/), Licence Ouverte 1.0
 
 Maps and places:
 

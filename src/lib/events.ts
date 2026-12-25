@@ -1,8 +1,8 @@
 import type { PriceType } from "../sources/types.ts";
 import type { Category } from "./categories.ts";
 import { sql } from "./db.ts";
-import { type Filters, PAGE_SIZE, parseFilters, TIMEZONE } from "./filters.ts";
-import { simplify } from "./places.ts";
+import { type Filters, PAGE_SIZE, TIMEZONE } from "./filters.ts";
+import { districtNumber, simplify } from "./places.ts";
 import { searchWords } from "./search.ts";
 
 export type EventRow = {
@@ -13,6 +13,7 @@ export type EventRow = {
   summary: string | null;
   venue: string | null;
   address: string | null;
+  city: string | null;
   startDate: string;
   endDate: string;
   priceType: PriceType;
@@ -91,7 +92,7 @@ function matching(filters: Filters) {
 function columns(filters: Filters) {
   const here = position(filters);
   return sql`
-      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.categories,
+      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.city, e.categories,
       e.sold_out AS "soldOut",
       ARRAY(
         SELECT DISTINCT ON (source) jsonb_build_object('source', source, 'url', url)
@@ -119,38 +120,7 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
   `;
 }
 
-export async function findFreePicks(
-  from: string,
-  to: string,
-  { place, skipped }: { place: string | null; skipped: Category[] },
-  count: number,
-): Promise<EventRow[]> {
-  const filters = { ...parseFilters({}, from), to, place };
-  const picks = await sql<EventRow[]>`
-    SELECT ${columns(filters)}, count(*) OVER ()::int AS total
-    ${matching(filters)}
-      AND e.price_type = 'free' AND NOT e.sold_out AND s.starts_at IS NOT NULL
-      AND e.categories[1] <> ALL(${skipped}::text[])
-      AND e.title !~* '(don|collecte) d[eu] sang'
-    ORDER BY
-      row_number() OVER (
-        PARTITION BY e.categories[1]
-        ORDER BY e.is_one_off DESC, md5(e.id::text || ${from}::text)
-      ),
-      e.is_one_off DESC, md5(e.id::text || ${from}::text)
-    LIMIT ${count * 3}
-  `;
-  const slots = new Map<string, EventRow>();
-  for (const pick of picks) {
-    const slot = `${pick.venue ?? pick.id} ${Number(pick.nextSession)}`;
-    if (!slots.has(slot)) slots.set(slot, pick);
-  }
-  return [...slots.values()]
-    .slice(0, count)
-    .toSorted((a, b) => Number(a.nextSession) - Number(b.nextSession));
-}
-
-export type PointRow = Pick<
+export type DetailsRow = Pick<
   EventRow,
   | "url"
   | "title"
@@ -161,18 +131,27 @@ export type PointRow = Pick<
   | "priceType"
   | "priceMin"
   | "priceMax"
-> & { lon: number; lat: number };
+>;
 
-export async function findPoints(filters: Filters): Promise<PointRow[]> {
-  return sql<PointRow[]>`
+export async function findDetails(ids: string[], filters: Filters) {
+  return sql<DetailsRow[]>`
     SELECT
       e.url, e.title, e.start_date::text AS "startDate",
       e.end_date::text AS "endDate", s.starts_at AS "nextSession",
       e.is_one_off AS "isOneOff", e.price_type AS "priceType",
-      e.price_min::float8 AS "priceMin", e.price_max::float8 AS "priceMax",
-      ST_X(e.location::geometry) AS lon, ST_Y(e.location::geometry) AS lat
+      e.price_min::float8 AS "priceMin", e.price_max::float8 AS "priceMax"
+    ${matching(filters)} AND e.id = ANY(${ids}::bigint[])
+    ORDER BY s.starts_at NULLS LAST, e.id
+  `;
+}
+
+export async function findPoints(filters: Filters) {
+  return sql<{ id: string; lon: number; lat: number }[]>`
+    SELECT
+      e.id,
+      round(ST_X(e.location::geometry)::numeric, 5)::float8 AS lon,
+      round(ST_Y(e.location::geometry)::numeric, 5)::float8 AS lat
     ${matching(filters)} AND e.location IS NOT NULL
-    LIMIT 5000
   `;
 }
 
@@ -185,6 +164,16 @@ export async function findSourceStats() {
   `;
 }
 
+const MAIN_CITIES = [
+  "Paris",
+  "Marseille",
+  "Lyon",
+  "Toulouse",
+  "Nantes",
+  "Bordeaux",
+  "Lille",
+];
+
 export type Place = { value: string; label: string };
 
 export async function findPlaces(): Promise<Place[]> {
@@ -196,18 +185,20 @@ export async function findPlaces(): Promise<Place[]> {
     WHERE status = 'approved' AND city IS NOT NULL
       AND end_date >= (now() AT TIME ZONE ${TIMEZONE})::date
     GROUP BY city
-    ORDER BY city <> 'Paris', city
+    ORDER BY array_position(${MAIN_CITIES}::text[], city), city
   `;
   return rows.flatMap(({ city, postalCodes }) => [
     { value: city, label: city },
-    ...(city === "Paris"
-      ? postalCodes.map((code) => {
-          const number = Number(code.slice(3));
-          return {
-            value: code,
-            label: `Paris ${number}${number === 1 ? "er" : "e"}`,
-          };
-        })
-      : []),
+    ...postalCodes.flatMap((code) => {
+      const number = districtNumber(city, code);
+      return number === null
+        ? []
+        : [
+            {
+              value: code,
+              label: `${city} ${number}${number === 1 ? "er" : "e"}`,
+            },
+          ];
+    }),
   ]);
 }

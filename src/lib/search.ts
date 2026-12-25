@@ -172,12 +172,19 @@ export function parseSearch(
   if (age) search.age = Number(age[1]);
 
   const district = take(
-    "(?:paris )?(\\d{1,2})(?:er|e|eme)(?: arrondissement| arr)?",
+    "(?:(paris|lyon|marseille) )?(\\d{1,2})(?:er|e|eme)(?: arrondissement| arr)?",
   );
-  const code = district && `750${district[1].padStart(2, "0")}`;
-  const found = places.find(({ value }) => value === code);
+  const city =
+    district?.[1] ?? rest.match(/ (paris|lyon|marseille) /)?.[1] ?? "paris";
+  const found =
+    district &&
+    places.find(({ label }) =>
+      [`${city} ${district[2]}e`, `${city} ${district[2]}er`].includes(
+        simplify(label),
+      ),
+    );
   if (found) {
-    take("paris");
+    take(city);
     search.place = found.value;
   } else {
     const byLength = places.toSorted((a, b) => b.label.length - a.label.length);

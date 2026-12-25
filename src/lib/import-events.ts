@@ -1,4 +1,4 @@
-import { openAgenda } from "../sources/openagenda.ts";
+import { openAgendaCities, openAgendaParis } from "../sources/openagenda.ts";
 import { paris } from "../sources/paris.ts";
 import type { Source } from "../sources/types.ts";
 import { sql } from "./db.ts";
@@ -7,7 +7,7 @@ import { isOuting } from "./outings.ts";
 import { isOneOff } from "./parse.ts";
 import { searchableText } from "./places.ts";
 
-const sources: Source[] = [paris, openAgenda];
+const sources: Source[] = [paris, openAgendaParis, openAgendaCities];
 
 async function importSource(source: Source) {
   const events = (await source.fetchEvents())

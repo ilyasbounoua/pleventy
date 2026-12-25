@@ -5,12 +5,11 @@ import type { GeoJSONSource, Map as MapLibre } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
 
-type Points = FeatureCollection<
-  Point,
-  { url: string; title: string; details: string }
->;
+type Points = FeatureCollection<Point, { id: number }>;
 
-const PARIS: [number, number] = [2.3488, 48.8534];
+type Details = { url: string; title: string; details: string };
+
+const FRANCE: [number, number] = [2.5, 46.6];
 const SOURCE = "events";
 const MAX_LISTED = 6;
 const CREDIT_MS = 5000;
@@ -62,12 +61,15 @@ function hideCredit(map: MapLibre) {
   credit?.removeAttribute("open");
 }
 
-function describe(features: { properties: unknown }[]) {
+async function describe(features: { properties: unknown }[], search: string) {
+  const ids = features
+    .slice(0, MAX_LISTED)
+    .map(({ properties }) => (properties as { id: number }).id);
+  const response = await fetch(`/api/events${search}&ids=${ids}`);
+  const events: Details[] = await response.json();
   const list = document.createElement("div");
   list.className = "popup";
-  for (const { properties } of features.slice(0, MAX_LISTED)) {
-    const { url, title, details } =
-      properties as Points["features"][number]["properties"];
+  for (const { url, title, details } of events) {
     const link = document.createElement("a");
     link.href = url;
     link.target = "_blank";
@@ -84,15 +86,24 @@ export function EventMap({ label, search }: { label: string; search: string }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre>(null);
   const points = useRef<Points>({ type: "FeatureCollection", features: [] });
+  const latestSearch = useRef(search);
   const theme = useTheme();
 
   useEffect(() => {
+    latestSearch.current = search;
     const controller = new AbortController();
     fetch(`/api/points${search}`, { signal: controller.signal })
       .then((response) => response.json())
-      .then((data: Points) => {
-        points.current = data;
-        if (map.current) show(map.current, data);
+      .then((data: [id: number, lon: number, lat: number][]) => {
+        points.current = {
+          type: "FeatureCollection",
+          features: data.map(([id, ...coordinates]) => ({
+            type: "Feature",
+            geometry: { type: "Point", coordinates },
+            properties: { id },
+          })),
+        };
+        if (map.current) show(map.current, points.current);
       })
       .catch(() => {});
     return () => controller.abort();
@@ -122,8 +133,8 @@ export function EventMap({ label, search }: { label: string; search: string }) {
       const view = new MapView({
         container: container.current,
         style: `https://tiles.openfreemap.org/styles/${theme === "dark" ? "dark" : "positron"}`,
-        center: PARIS,
-        zoom: 11,
+        center: FRANCE,
+        zoom: 4.5,
         cooperativeGestures: true,
         attributionControl: { compact: true },
       });
@@ -191,10 +202,14 @@ export function EventMap({ label, search }: { label: string; search: string }) {
             zoom,
           });
         });
-        view.on("click", "macaws", ({ features = [], lngLat }) => {
+        view.on("click", "macaws", async ({ features = [], lngLat }) => {
+          const content = await describe(features, latestSearch.current).catch(
+            () => null,
+          );
+          if (!content || cancelled) return;
           new Popup({ maxWidth: "280px" })
             .setLngLat(lngLat)
-            .setDOMContent(describe(features))
+            .setDOMContent(content)
             .addTo(view);
         });
         for (const layer of ["clusters", "macaws"]) {

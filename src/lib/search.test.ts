@@ -6,6 +6,8 @@ const today = "2026-12-23";
 const places = [
   { value: "Paris", label: "Paris" },
   { value: "75011", label: "Paris 11e" },
+  { value: "Lyon", label: "Lyon" },
+  { value: "69003", label: "Lyon 3e" },
   { value: "Montreuil", label: "Montreuil" },
   { value: "Issy-les-Moulineaux", label: "Issy-les-Moulineaux" },
 ];
@@ -61,6 +63,13 @@ test("understands places, prices and ages", () => {
   assert.equal(parse("moins de 20 €").priceMax, 20);
   assert.equal(parse("atelier 8 ans").age, 8);
   assert.equal(parse("les misérables").q, "miserables");
+});
+
+test("finds districts of the right city", () => {
+  assert.equal(parse("jazz lyon 3e").place, "69003");
+  assert.equal(parse("jazz 3e arrondissement de Lyon").place, "69003");
+  assert.equal(parse("jazz 11e").place, "75011");
+  assert.equal(parse("jazz lyon").place, "Lyon");
 });
 
 test("keeps the current filters unless the sentence replaces them", () => {

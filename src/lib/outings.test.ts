@@ -10,6 +10,7 @@ test("leaves out help desks, recruitment and consultations", () => {
     "S'informer sur ses droits en santé : Migrations santé",
     "Atelier d'idéation 1 - Budget Participatif - Mairie du 17e",
     "Saison 2026-2027 : ouverture des inscriptions",
+    "Broyage en 2 temps de vos déchets verts",
   ]) {
     assert.equal(isOuting(title), false, title);
   }

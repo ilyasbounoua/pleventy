@@ -3,12 +3,19 @@ import { parsePlace, parsePrice, parseSessions } from "../lib/parse.ts";
 import { simplify } from "../lib/places.ts";
 import type { PriceType, Source, SourceEvent } from "./types.ts";
 
-const RECORDS_URL =
-  "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/evenements-publics-cibul/records";
-const TOWNS_URL =
-  "https://geo.api.gouv.fr/communes?codeRegion=11&fields=nom,codesPostaux";
-const PAGE_SIZE = 100;
-const PARALLEL_PAGES = 4;
+type Bounds = { south: number; north: number; west: number; east: number };
+
+type Area = {
+  id: string;
+  dataset: string;
+  towns: string;
+  postalCodes: RegExp;
+  bounds: Bounds;
+  centers?: [lon: number, lat: number][];
+};
+
+const TOWNS_URL = "https://geo.api.gouv.fr/communes?fields=nom,codesPostaux";
+const RADIUS = "20km";
 const MAX_AGE = 99;
 
 const FIELDS = [
@@ -37,7 +44,6 @@ const NOT_EVENTS = {
   title: /disneyland.*(billet|daté)|\bscolaires?\b|\bwebinaire\b/i,
   conditions: /^(sur )?invitation$/i,
 };
-const REGION = /^(75|77|78|91|92|93|94|95)\d{3}$/;
 const FULL = 5;
 const UNAVAILABLE = [3, 4, 6];
 const ONLINE = 2;
@@ -134,10 +140,10 @@ function readId(json: string | null): number | null {
   return json ? (JSON.parse(json).id ?? null) : null;
 }
 
-function isEvent(record: OpenAgendaRecord) {
+function isEvent(record: OpenAgendaRecord, postalCodes: RegExp) {
   return (
     /^https?:\/\//.test(record.canonicalurl ?? "") &&
-    REGION.test(record.location_postalcode ?? "") &&
+    postalCodes.test(record.location_postalcode ?? "") &&
     !NOT_EVENTS.agenda.test(record.originagenda_title ?? "") &&
     !NOT_EVENTS.title.test(
       [record.title_fr, ...(record.keywords_fr ?? [])].join(" "),
@@ -156,14 +162,17 @@ function townKey(name: string) {
     .trim();
 }
 
-export function readPosition(position: { lat: number; lon: number } | null) {
-  const isInRegion =
+export function readPosition(
+  position: { lat: number; lon: number } | null,
+  { south, north, west, east }: Bounds,
+) {
+  const isInArea =
     position !== null &&
-    position.lat > 48.1 &&
-    position.lat < 49.25 &&
-    position.lon > 1.4 &&
-    position.lon < 3.6;
-  return isInRegion
+    position.lat > south &&
+    position.lat < north &&
+    position.lon > west &&
+    position.lon < east;
+  return isInArea
     ? { lat: position.lat, lon: position.lon }
     : { lat: null, lon: null };
 }
@@ -205,6 +214,7 @@ export function readConditions(text: string | null) {
 
 function toEvent(
   record: OpenAgendaRecord,
+  bounds: Bounds,
   findTown: FindTown,
   now: string,
 ): SourceEvent {
@@ -232,7 +242,7 @@ function toEvent(
     venue: record.location_name,
     address: record.location_address,
     ...parsePlace(postalCode, town),
-    ...readPosition(record.location_coordinates),
+    ...readPosition(record.location_coordinates, bounds),
     startDate: days[0] ?? "",
     endDate: days.at(-1) ?? "",
     sessions,
@@ -280,58 +290,78 @@ export function mergeRepeats(events: SourceEvent[]): SourceEvent[] {
 }
 
 async function readJson(url: string) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(90_000) });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.json();
 }
 
-async function fetchRecords() {
+async function fetchRecords({ dataset, centers = [] }: Area) {
   const today = new Date().toISOString().slice(0, 10);
-  const readPage = async (offset: number) => {
-    const params = new URLSearchParams({
-      select: FIELDS.join(","),
-      where: `lastdate_end >= date'${today}'`,
-      order_by: "uid",
-      limit: String(PAGE_SIZE),
-      offset: String(offset),
-    });
-    return readJson(`${RECORDS_URL}?${params}`);
-  };
-  const first = await readPage(0);
-  const records: OpenAgendaRecord[] = first.results;
-  const offsets: number[] = [];
-  for (let at = PAGE_SIZE; at < first.total_count; at += PAGE_SIZE) {
-    offsets.push(at);
-  }
-  await Promise.all(
-    Array.from({ length: PARALLEL_PAGES }, async () => {
-      for (let at = offsets.shift(); at !== undefined; at = offsets.shift()) {
-        records.push(...(await readPage(at)).results);
-      }
-    }),
+  const near = centers.map(
+    ([lon, lat]) =>
+      `within_distance(location_coordinates, geom'POINT(${lon} ${lat})', ${RADIUS})`,
+  );
+  const params = new URLSearchParams({
+    select: FIELDS.join(","),
+    where: [
+      `lastdate_end >= date'${today}'`,
+      ...(near.length > 0 ? [`(${near.join(" or ")})`] : []),
+    ].join(" and "),
+    order_by: "uid",
+  });
+  const records: OpenAgendaRecord[] = await readJson(
+    `${dataset}/exports/json?${params}`,
   );
   return [
     ...new Map(records.map((record) => [record.uid, record])).values(),
   ].sort((a, b) => Number(a.uid) - Number(b.uid));
 }
 
-export const openAgenda: Source = {
+function createOpenAgenda(area: Area): Source {
+  return {
+    id: area.id,
+    timezone: "Europe/Paris",
+    async fetchEvents() {
+      const [records, towns] = await Promise.all([
+        fetchRecords(area),
+        readJson(TOWNS_URL + area.towns) as Promise<Town[]>,
+      ]);
+      const findTown = createTownFinder(towns);
+      const now = new Date()
+        .toLocaleString("sv-SE", { timeZone: "Europe/Paris" })
+        .replace(" ", "T");
+      return mergeRepeats(
+        records
+          .filter((record) => isEvent(record, area.postalCodes))
+          .map((record) => toEvent(record, area.bounds, findTown, now))
+          .filter(({ title, sessions }) => title && sessions.length > 0),
+      );
+    },
+  };
+}
+
+export const openAgendaParis = createOpenAgenda({
   id: "openagenda-idf",
-  timezone: "Europe/Paris",
-  async fetchEvents() {
-    const [records, towns] = await Promise.all([
-      fetchRecords(),
-      readJson(TOWNS_URL) as Promise<Town[]>,
-    ]);
-    const findTown = createTownFinder(towns);
-    const now = new Date()
-      .toLocaleString("sv-SE", { timeZone: "Europe/Paris" })
-      .replace(" ", "T");
-    return mergeRepeats(
-      records
-        .filter(isEvent)
-        .map((record) => toEvent(record, findTown, now))
-        .filter(({ title, sessions }) => title && sessions.length > 0),
-    );
-  },
-};
+  dataset:
+    "https://data.iledefrance.fr/api/explore/v2.1/catalog/datasets/evenements-publics-cibul",
+  towns: "&codeRegion=11",
+  postalCodes: /^(75|77|78|91|92|93|94|95)\d{3}$/,
+  bounds: { south: 48.1, north: 49.25, west: 1.4, east: 3.6 },
+});
+
+export const openAgendaCities = createOpenAgenda({
+  id: "openagenda-cities",
+  dataset:
+    "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda",
+  towns: "",
+  postalCodes: /^(01|13|31|33|38|44|59|62|69)\d{3}$/,
+  bounds: { south: 42, north: 51.5, west: -5, east: 8 },
+  centers: [
+    [5.3698, 43.2965],
+    [4.8357, 45.764],
+    [1.4442, 43.6047],
+    [-1.5536, 47.2184],
+    [-0.5792, 44.8378],
+    [3.0573, 50.6292],
+  ],
+});

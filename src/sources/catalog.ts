@@ -23,6 +23,14 @@ export const EVENT_SOURCES: SourceInfo[] = [
     license: "Licence Ouverte 2.0",
     licenseUrl: "https://www.data.gouv.fr/pages/legal/licences/etalab-2.0",
   },
+  {
+    id: "openagenda-cities",
+    name: "OpenAgenda, France",
+    url: "https://public.opendatasoft.com/explore/dataset/evenements-publics-openagenda/",
+    license: "Licence Ouverte 1.0",
+    licenseUrl:
+      "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Licence_Ouverte.pdf",
+  },
 ];
 
 export const OTHER_SOURCES: (SourceInfo & {

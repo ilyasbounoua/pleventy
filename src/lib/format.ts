@@ -1,4 +1,4 @@
-import type { EventRow, PointRow } from "./events.ts";
+import type { DetailsRow, EventRow } from "./events.ts";
 import { TIMEZONE } from "./filters.ts";
 import { type Lang, messages } from "./i18n.ts";
 
@@ -40,7 +40,7 @@ export function createFormatter(lang: Lang) {
       priceType,
       priceMin,
       priceMax,
-    }: Pick<PointRow, "priceType" | "priceMin" | "priceMax">) {
+    }: Pick<DetailsRow, "priceType" | "priceMin" | "priceMax">) {
       if (priceType === "free") return t.free;
       if (priceType === "conditional") return t.conditional;
       if (priceMin === null || priceMax === null) {
@@ -64,7 +64,7 @@ export function createFormatter(lang: Lang) {
       isOneOff,
       startDate,
       endDate,
-    }: Pick<PointRow, "nextSession" | "isOneOff" | "startDate" | "endDate">) {
+    }: Pick<DetailsRow, "nextSession" | "isOneOff" | "startDate" | "endDate">) {
       const [start, end] = [startDate, endDate].map((date) =>
         day.format(new Date(`${date}T12:00:00Z`)),
       );

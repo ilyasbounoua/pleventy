@@ -51,3 +51,16 @@ export function pickCity(results: unknown, search: string): City | null {
   );
   return city ? { id: city.id, name: city.name, country: city.country } : null;
 }
+
+const DISTRICTS: Record<string, [prefix: string, count: number]> = {
+  Paris: ["750", 20],
+  Lyon: ["6900", 9],
+  Marseille: ["130", 16],
+};
+
+export function districtNumber(city: string, postalCode: string) {
+  const [prefix, count] = DISTRICTS[city] ?? [];
+  if (!prefix || !count || !postalCode.startsWith(prefix)) return null;
+  const number = Number(postalCode.slice(prefix.length));
+  return number >= 1 && number <= count ? number : null;
+}
