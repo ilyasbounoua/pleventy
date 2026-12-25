@@ -36,6 +36,7 @@ const fr = {
   placeMissing: (name: string) => `Pas encore d'événements : ${name}.`,
   requestPlace: "Demander l'ajout",
   placeRequested: (name: string) => `Demande notée pour ${name}. Merci !`,
+  placeAlreadyRequested: (name: string) => `Vous avez déjà demandé ${name}.`,
   placeUnknown: (name: string) =>
     `« ${name} » est introuvable. Vérifiez l'orthographe.`,
   placeFailed: "Demande impossible pour le moment. Réessayez plus tard.",
@@ -187,6 +188,7 @@ const en: typeof fr = {
   placeMissing: (name) => `No events yet: ${name}.`,
   requestPlace: "Request it",
   placeRequested: (name) => `Request noted for ${name}. Thank you!`,
+  placeAlreadyRequested: (name) => `You already requested ${name}.`,
   placeUnknown: (name) => `“${name}” was not found. Check the spelling.`,
   placeFailed: "Requests are unavailable right now. Try again later.",
   radius: "Radius (km)",

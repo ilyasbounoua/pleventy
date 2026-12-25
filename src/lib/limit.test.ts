@@ -8,6 +8,9 @@ test("limits each key separately, then forgets", () => {
   assert.equal(allow("a", 10), true);
   assert.equal(allow("a", 20), false);
   assert.equal(allow("b", 20), true);
+  assert.equal(allow("c", 20, false), true);
+  assert.equal(allow("c", 20), true);
+  assert.equal(allow("c", 20), true);
   assert.equal(allow("a", 1005), true);
   assert.equal(allow("a", 1006), false);
 });

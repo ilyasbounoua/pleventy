@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import type { Place } from "@/lib/events";
 import { type Lang, messages } from "@/lib/i18n";
+import type { PlaceAnswer } from "@/lib/place-requests";
 import { parsePlaceRequest, searchPlaces } from "@/lib/places";
 import { checkPlace, requestPlace } from "./actions";
 import { Dropdown } from "./dropdown";
@@ -10,6 +11,13 @@ import { Dropdown } from "./dropdown";
 const CHECK_DELAY_MS = 500;
 
 type Answer = { text: string; canRequest: boolean };
+
+function explain(reply: PlaceAnswer | null, search: string, lang: Lang) {
+  const t = messages[lang];
+  if (reply?.result === "requested") return t.placeAlreadyRequested(reply.name);
+  if (reply?.result === "unknown") return t.placeUnknown(search);
+  return t.placeFailed;
+}
 
 export function PlacePicker({
   lang,
@@ -48,17 +56,11 @@ export function PlacePicker({
       const reply = await checkPlace(missing, lang).catch(() => null);
       if (!current) return;
       const t = messages[lang];
-      setAnswer(
-        reply?.result === "found"
-          ? { text: t.placeMissing(reply.name), canRequest: true }
-          : {
-              text:
-                reply?.result === "unknown"
-                  ? t.placeUnknown(missing)
-                  : t.placeFailed,
-              canRequest: false,
-            },
-      );
+      if (reply?.result === "found") {
+        setAnswer({ text: t.placeMissing(reply.name), canRequest: true });
+      } else {
+        setAnswer({ text: explain(reply, missing, lang), canRequest: false });
+      }
     }, CHECK_DELAY_MS);
     return () => {
       current = false;
@@ -73,7 +75,7 @@ export function PlacePicker({
         text:
           reply?.result === "found"
             ? t.placeRequested(reply.name)
-            : t.placeFailed,
+            : explain(reply, name, lang),
         canRequest: false,
       });
     });
