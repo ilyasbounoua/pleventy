@@ -13,6 +13,7 @@ type Points = FeatureCollection<
 const PARIS: [number, number] = [2.3488, 48.8534];
 const SOURCE = "events";
 const MAX_LISTED = 6;
+const CREDIT_MS = 5000;
 
 function readTheme() {
   const chosen = document.documentElement.dataset.theme;
@@ -53,6 +54,12 @@ function show(map: MapLibre, points: Points) {
     ],
     { padding: 40, maxZoom: 14, animate: false },
   );
+}
+
+function hideCredit(map: MapLibre) {
+  const credit = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+  credit?.classList.remove("maplibregl-compact-show");
+  credit?.removeAttribute("open");
 }
 
 function describe(features: { properties: unknown }[]) {
@@ -121,10 +128,6 @@ export function EventMap({ label, search }: { label: string; search: string }) {
         attributionControl: { compact: true },
       });
       created = view;
-      view
-        .getContainer()
-        .querySelector(".maplibregl-ctrl-attrib")
-        ?.classList.add("maplibregl-compact");
       view.addControl(new NavigationControl({ showCompass: false }));
 
       view.on("load", () => {
@@ -204,6 +207,10 @@ export function EventMap({ label, search }: { label: string; search: string }) {
         }
         map.current = view;
         show(view, points.current);
+        const hide = () => hideCredit(view);
+        setTimeout(hide, CREDIT_MS);
+        view.once("click", hide);
+        view.once("movestart", hide);
       });
     }
 

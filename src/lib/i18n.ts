@@ -141,7 +141,6 @@ const fr = {
   community: "Partagés par la communauté",
   communityHelp:
     "Des événements proposés par des visiteurs et vérifiés avant publication.",
-  mapCredit: "Carte :",
   mapSource: "Fond de carte, servi par OpenFreeMap",
   pages: "Pages",
   previous: "Précédent",
@@ -269,7 +268,6 @@ const en: typeof fr = {
   community: "Shared by the community",
   communityHelp:
     "Events suggested by visitors and reviewed before they appear.",
-  mapCredit: "Map:",
   mapSource: "Background map, served by OpenFreeMap",
   pages: "Pages",
   previous: "Previous",

@@ -226,8 +226,8 @@ legend,
 .filters {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   align-items: end;
   gap: 0.75rem;
   margin-top: -4rem;
@@ -237,19 +237,32 @@ legend,
   box-shadow: 0 10px 30px #0b2a1c33;
 }
 
+.filters:has([name="radius"]) {
+  grid-template-columns: 2fr repeat(3, 1fr);
+}
+
 .filters > label,
-.filters > .field {
+.filters .field,
+.place label {
   display: grid;
-  flex: 1 1 8.5rem;
   gap: 0.25rem;
 }
 
-.filters > label:has([type="number"]) {
-  flex-basis: 5.5rem;
+.place {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.place label {
+  flex: 1;
+}
+
+.place label + label {
+  flex: 0 0 5rem;
 }
 
 .filters output {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
 }
 
 .filters output:empty {
@@ -261,7 +274,7 @@ legend,
 }
 
 .filters .more::details-content {
-  flex-basis: 100%;
+  grid-column: 1 / -1;
 }
 
 .filters .more:not([open])::details-content {
@@ -316,13 +329,10 @@ summary::-webkit-details-marker {
 }
 
 .categories .menu {
-  right: auto;
-  left: 0;
   display: grid;
   grid-template-columns: repeat(3, auto);
   gap: 0 1.25rem;
   width: max-content;
-  max-width: calc(100vw - 14rem);
   max-height: 27rem;
   padding: 0.75rem 1rem;
   overflow-y: auto;
@@ -516,6 +526,19 @@ footer {
 }
 
 @media (min-width: 77rem) {
+  .filters {
+    grid-template-columns: repeat(4, 3fr) repeat(3, 2fr) auto;
+  }
+
+  .filters:has([name="radius"]) {
+    grid-template-columns: 6fr repeat(3, 3fr) repeat(3, 2fr) auto;
+  }
+
+  .categories .menu {
+    right: auto;
+    left: 0;
+  }
+
   .map {
     grid-column: 3 / span 2;
     grid-row: 1 / span 2;
@@ -525,6 +548,16 @@ footer {
 }
 
 @media (max-width: 47rem) {
+  .filters,
+  .filters:has([name="radius"]) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .place,
+  .filters .field {
+    grid-column: 1 / -1;
+  }
+
   .categories {
     position: static;
   }
@@ -535,7 +568,6 @@ footer {
     left: 1.25rem;
     grid-template-columns: 1fr;
     width: auto;
-    max-width: none;
   }
 
   .hero {

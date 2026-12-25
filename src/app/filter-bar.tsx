@@ -150,36 +150,58 @@ export function FilterBar({
         apply(location);
       }}
     >
-      <label>
-        {t.place}
-        <select
-          value={located ? HERE : location.place}
-          onChange={(event) => {
-            event.stopPropagation();
-            changeLocation(event.target.value);
-          }}
-        >
-          <option value="">{t.everywhere}</option>
-          <option value={HERE}>{t.nearMe}</option>
-          {places.map(({ value, label }) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </label>
-      {located && (
+      <div className="place">
         <label>
-          {t.radius}
-          <input
-            type="number"
-            name="radius"
-            min="1"
-            max="50"
-            defaultValue={filters.radius}
-          />
+          {t.place}
+          <select
+            value={located ? HERE : location.place}
+            onChange={(event) => {
+              event.stopPropagation();
+              changeLocation(event.target.value);
+            }}
+          >
+            <option value="">{t.everywhere}</option>
+            <option value={HERE}>{t.nearMe}</option>
+            {places.map(({ value, label }) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
         </label>
-      )}
+        {located && (
+          <label>
+            {t.radius}
+            <input
+              type="number"
+              name="radius"
+              min="1"
+              max="50"
+              defaultValue={filters.radius}
+            />
+          </label>
+        )}
+      </div>
+      <label>
+        {t.from}
+        <input
+          type="date"
+          name="from"
+          onBlur={replacePastDates}
+          min={today}
+          defaultValue={filters.from}
+        />
+      </label>
+      <label>
+        {t.to}
+        <input
+          type="date"
+          name="to"
+          onBlur={replacePastDates}
+          min={today}
+          defaultValue={filters.to}
+        />
+      </label>
       <div className="field">
         <span>{t.category}</span>
         <Dropdown
@@ -203,26 +225,6 @@ export function FilterBar({
           </button>
         </Dropdown>
       </div>
-      <label>
-        {t.from}
-        <input
-          type="date"
-          name="from"
-          onBlur={replacePastDates}
-          min={today}
-          defaultValue={filters.from}
-        />
-      </label>
-      <label>
-        {t.to}
-        <input
-          type="date"
-          name="to"
-          onBlur={replacePastDates}
-          min={today}
-          defaultValue={filters.to}
-        />
-      </label>
       <label>
         {t.priceMin}
         <input
