@@ -3,7 +3,6 @@
   --muted: light-dark(#5c5c66, #a5a5b0);
   --border: light-dark(#dcdce2, #38383f);
   --accent: light-dark(#a82d4f, #ff8fab);
-  --on-accent: light-dark(#fff, #1c1c20);
 }
 
 * {
@@ -52,6 +51,7 @@ label {
 }
 
 input,
+select,
 button {
   font: inherit;
   padding: 0.4rem 0.6rem;
@@ -64,14 +64,13 @@ input[type="number"] {
 }
 
 button {
-  background: var(--accent);
-  color: var(--on-accent);
+  background: transparent;
+  color: inherit;
   cursor: pointer;
 }
 
-button.secondary {
-  background: transparent;
-  color: inherit;
+[aria-busy="true"] {
+  opacity: 0.6;
 }
 
 ul {

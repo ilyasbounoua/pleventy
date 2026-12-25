@@ -1,12 +1,14 @@
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = 20;
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type Filters = {
   from: string;
   to: string;
-  price: number | null;
+  priceMin: number | null;
+  priceMax: number | null;
   age: number | null;
+  place: string | null;
   lat: number | null;
   lon: number | null;
   radius: number;
@@ -47,8 +49,13 @@ export function parseFilters(params: SearchParams, today: string): Filters {
   return {
     from,
     to: to && to >= from ? to : addDays(from, 6),
-    price: readNumber(params.price, 0, 100_000),
+    priceMin: readNumber(params.priceMin, 0, 100_000),
+    priceMax: readNumber(params.priceMax, 0, 100_000),
     age: age === null ? null : Math.floor(age),
+    place:
+      !located && typeof params.place === "string" && params.place
+        ? params.place
+        : null,
     lat: located ? lat : null,
     lon: located ? lon : null,
     radius: readNumber(params.radius, 1, 50) ?? 5,

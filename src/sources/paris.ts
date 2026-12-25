@@ -1,6 +1,7 @@
 import {
   htmlToText,
   parseAudience,
+  parsePlace,
   parsePrice,
   parseSessions,
 } from "../lib/parse.ts";
@@ -50,6 +51,7 @@ function toEvent(record: ParisRecord): SourceEvent {
     summary: htmlToText(record.lead_text),
     venue: record.address_name,
     address: [record.address_street, city].filter(Boolean).join(", ") || null,
+    ...parsePlace(record.address_zipcode, record.address_city),
     lat: record.lat_lon?.lat ?? null,
     lon: record.lat_lon?.lon ?? null,
     startDate: record.date_start.slice(0, 10),

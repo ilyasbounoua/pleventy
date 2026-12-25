@@ -12,6 +12,8 @@ export type SourceEvent = {
   summary: string | null;
   venue: string | null;
   address: string | null;
+  city: string | null;
+  postalCode: string | null;
   lat: number | null;
   lon: number | null;
   startDate: string;

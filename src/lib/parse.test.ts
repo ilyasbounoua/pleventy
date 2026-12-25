@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   htmlToText,
+  isOneOff,
   parseAudience,
+  parsePlace,
   parsePrice,
   parseSessions,
 } from "./parse.ts";
@@ -62,4 +64,36 @@ test("handles unknown and past-midnight session ends", () => {
 test("converts html to text", () => {
   assert.equal(htmlToText("<p>Tarif&nbsp;: <b>5 €</b></p>"), "Tarif : 5 €");
   assert.equal(htmlToText("<p></p>"), null);
+});
+
+test("normalizes places", () => {
+  const cases: [string | null, string | null, string | null, string | null][] =
+    [
+      ["75011", "Parjs", "Paris", "75011"],
+      ["75116", "Paris", "Paris", "75016"],
+      ["75000", "Paris", "Paris", null],
+      ["76006", "Paris", "Paris", null],
+      ["91210", "DRAVEIL", "Draveil", "91210"],
+      ["93100", "Montreuil", "Montreuil", "93100"],
+      [null, null, null, null],
+      ["à venir", "à venir", null, null],
+    ];
+  for (const [zipcode, name, city, postalCode] of cases) {
+    assert.deepEqual(parsePlace(zipcode, name), { city, postalCode });
+  }
+});
+
+test("separates one-off events from ongoing ones", () => {
+  const dates = { startDate: "2026-12-01", endDate: "2027-03-01" };
+  const sessions = Array.from({ length: 11 }, (_, i) => ({
+    startsAt: `2026-12-${String(i + 1).padStart(2, "0")}T20:00:00`,
+    endsAt: null,
+  }));
+  assert.equal(isOneOff({ ...dates, sessions }), false);
+  assert.equal(isOneOff({ ...dates, sessions: sessions.slice(1) }), true);
+  assert.equal(isOneOff({ ...dates, sessions: [] }), false);
+  assert.equal(
+    isOneOff({ ...dates, endDate: "2026-12-02", sessions: [] }),
+    true,
+  );
 });

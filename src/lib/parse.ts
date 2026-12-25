@@ -1,4 +1,4 @@
-import type { Session } from "../sources/types.ts";
+import type { Session, SourceEvent } from "../sources/types.ts";
 
 const AMOUNT = String.raw`\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d{1,2})?`;
 const CURRENCY = String.raw`(?:€|euros?\b|eur\b)`;
@@ -69,4 +69,40 @@ export function parseSessions(occurrences: string | null): Session[] {
     sessions.set(startsAt, { startsAt, endsAt });
   }
   return [...sessions.values()];
+}
+
+export function parsePlace(zipcode: string | null, city: string | null) {
+  const postalCode = zipcode?.match(/\b\d{5}\b/)?.[0] ?? null;
+  const arrondissement = postalCode?.match(/^75[01](0[1-9]|1\d|20|16)$/)?.[1];
+  if (arrondissement) {
+    return { city: "Paris", postalCode: `750${arrondissement}` };
+  }
+  const name = city?.trim() ?? "";
+  if (postalCode?.startsWith("75") || /^paris\b/i.test(name)) {
+    return { city: "Paris", postalCode: null };
+  }
+  return {
+    city: postalCode && name ? titleCase(name) : null,
+    postalCode,
+  };
+}
+
+function titleCase(name: string) {
+  return name === name.toUpperCase()
+    ? name.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase())
+    : name;
+}
+
+const ONE_OFF_MAX_DAYS = 10;
+
+export function isOneOff({
+  sessions,
+  startDate,
+  endDate,
+}: Pick<SourceEvent, "sessions" | "startDate" | "endDate">) {
+  const days =
+    sessions.length > 0
+      ? new Set(sessions.map(({ startsAt }) => startsAt.slice(0, 10))).size
+      : (Date.parse(endDate) - Date.parse(startDate)) / 86_400_000 + 1;
+  return days <= ONE_OFF_MAX_DAYS;
 }

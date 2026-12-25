@@ -8,18 +8,25 @@ test("defaults to the next seven days", () => {
   const filters = parseFilters({}, today);
   assert.equal(filters.from, "2026-12-28");
   assert.equal(filters.to, "2027-01-03");
-  assert.equal(filters.price, null);
+  assert.equal(filters.priceMax, null);
   assert.equal(filters.page, 1);
 });
 
 test("keeps valid filters, including zero", () => {
   const filters = parseFilters(
-    { from: "2027-01-02", to: "2027-01-05", price: "0", age: "30" },
+    {
+      from: "2027-01-02",
+      to: "2027-01-05",
+      priceMin: "0",
+      priceMax: "15",
+      age: "30",
+    },
     today,
   );
   assert.equal(filters.from, "2027-01-02");
   assert.equal(filters.to, "2027-01-05");
-  assert.equal(filters.price, 0);
+  assert.equal(filters.priceMin, 0);
+  assert.equal(filters.priceMax, 15);
   assert.equal(filters.age, 30);
 });
 
@@ -28,7 +35,7 @@ test("ignores invalid filters", () => {
     {
       from: "2027-02-31",
       to: "2020-01-01",
-      price: "abc",
+      priceMax: "abc",
       age: "-1",
       lat: "48.8",
       page: "0",
@@ -36,4 +43,14 @@ test("ignores invalid filters", () => {
     today,
   );
   assert.deepEqual(filters, parseFilters({}, today));
+});
+
+test("uses either a chosen place or the current position", () => {
+  assert.equal(parseFilters({ place: "75011" }, today).place, "75011");
+  const located = parseFilters(
+    { place: "75011", lat: "48.86", lon: "2.35" },
+    today,
+  );
+  assert.equal(located.place, null);
+  assert.equal(located.lat, 48.86);
 });

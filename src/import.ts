@@ -1,11 +1,15 @@
 import { sql } from "./lib/db.ts";
+import { isOneOff } from "./lib/parse.ts";
 import { paris } from "./sources/paris.ts";
 import type { Source } from "./sources/types.ts";
 
 const sources: Source[] = [paris];
 
 async function importSource(source: Source) {
-  const events = await source.fetchEvents();
+  const events = (await source.fetchEvents()).map((event) => ({
+    ...event,
+    isOneOff: isOneOff(event),
+  }));
   if (events.length === 0) throw new Error("no events returned");
 
   await sql.begin(async (tx) => {
@@ -15,16 +19,18 @@ async function importSource(source: Source) {
     `;
     await tx`
       INSERT INTO events (
-        source, source_id, status, url, title, summary, venue, address, location,
-        start_date, end_date, has_sessions, price_type, price_min, price_max,
+        source, source_id, status, url, title, summary, venue, address,
+        city, postal_code, location,
+        start_date, end_date, has_sessions, is_one_off, price_type, price_min, price_max,
         price_text, age_min, age_max, audience_text
       )
       SELECT
         ${source.id}, event->>'sourceId', 'approved', event->>'url',
         event->>'title', event->>'summary', event->>'venue', event->>'address',
+        event->>'city', event->>'postalCode',
         ST_MakePoint((event->>'lon')::float8, (event->>'lat')::float8)::geography,
         (event->>'startDate')::date, (event->>'endDate')::date,
-        jsonb_array_length(event->'sessions') > 0,
+        jsonb_array_length(event->'sessions') > 0, (event->>'isOneOff')::boolean,
         event->>'priceType', (event->>'priceMin')::numeric,
         (event->>'priceMax')::numeric, event->>'priceText',
         (event->>'ageMin')::int, (event->>'ageMax')::int, event->>'audienceText'
@@ -32,8 +38,10 @@ async function importSource(source: Source) {
       ON CONFLICT (source, source_id) DO UPDATE SET
         url = excluded.url, title = excluded.title, summary = excluded.summary,
         venue = excluded.venue, address = excluded.address,
+        city = excluded.city, postal_code = excluded.postal_code,
         location = excluded.location, start_date = excluded.start_date,
         end_date = excluded.end_date, has_sessions = excluded.has_sessions,
+        is_one_off = excluded.is_one_off,
         price_type = excluded.price_type, price_min = excluded.price_min,
         price_max = excluded.price_max, price_text = excluded.price_text,
         age_min = excluded.age_min, age_max = excluded.age_max,

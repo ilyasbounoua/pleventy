@@ -1,6 +1,6 @@
-import { type EventRow, findEvents, TIMEZONE } from "@/lib/events";
+import { type EventRow, findEvents, findPlaces, TIMEZONE } from "@/lib/events";
 import { PAGE_SIZE, parseFilters } from "@/lib/filters";
-import { NearMe } from "./near-me";
+import { FilterBar } from "./filter-bar";
 
 const sessionFormat = new Intl.DateTimeFormat("fr-FR", {
   weekday: "short",
@@ -35,11 +35,16 @@ function formatPrice({ priceType, priceMin, priceMax }: EventRow) {
     : `${euroFormat.format(priceMin)} – ${euroFormat.format(priceMax)}`;
 }
 
-function formatDate({ nextSession, startDate, endDate }: EventRow) {
-  if (nextSession) return sessionFormat.format(nextSession);
+function formatDate({ nextSession, isOneOff, startDate, endDate }: EventRow) {
   const [start, end] = [startDate, endDate].map((date) =>
     dayFormat.format(new Date(`${date}T12:00:00Z`)),
   );
+  if (nextSession) {
+    const next = sessionFormat
+      .format(nextSession)
+      .replace(/,? 00:00$/, " · heure à vérifier");
+    return isOneOff ? next : `${next} · jusqu'au ${end}`;
+  }
   return `${start === end ? start : `${start} → ${end}`} · horaires à vérifier`;
 }
 
@@ -49,8 +54,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     timeZone: TIMEZONE,
   }).format(new Date());
   const filters = parseFilters(params, today);
-  const events = await findEvents(filters);
+  const [events, places] = await Promise.all([
+    findEvents(filters),
+    findPlaces(),
+  ]);
   const total = events[0]?.total ?? 0;
+  const pageCount = Math.ceil(total / PAGE_SIZE);
 
   function pageUrl(page: number) {
     const query = new URLSearchParams();
@@ -65,43 +74,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <h1>Pleventy</h1>
       <p>Que faire à Paris ces prochains jours ?</p>
 
-      <form key={JSON.stringify(filters)}>
-        <label>
-          Du
-          <input
-            type="date"
-            name="from"
-            min={today}
-            defaultValue={filters.from}
-          />
-        </label>
-        <label>
-          Au
-          <input type="date" name="to" min={today} defaultValue={filters.to} />
-        </label>
-        <label>
-          Prix max (€)
-          <input
-            type="number"
-            name="price"
-            min="0"
-            step="any"
-            defaultValue={filters.price ?? ""}
-          />
-        </label>
-        <label>
-          Âge
-          <input
-            type="number"
-            name="age"
-            min="0"
-            max="120"
-            defaultValue={filters.age ?? ""}
-          />
-        </label>
-        <NearMe lat={filters.lat} lon={filters.lon} radius={filters.radius} />
-        <button type="submit">Filtrer</button>
-      </form>
+      <FilterBar filters={filters} places={places} today={today} />
 
       <p>
         {events.length === 0
@@ -142,7 +115,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         {filters.page > 1 && (
           <a href={pageUrl(filters.page - 1)}>← Précédent</a>
         )}
-        {filters.page * PAGE_SIZE < total && (
+        {pageCount > 1 && (
+          <span>
+            Page {filters.page} sur {pageCount}
+          </span>
+        )}
+        {filters.page < pageCount && (
           <a href={pageUrl(filters.page + 1)}>Suivant →</a>
         )}
       </nav>
