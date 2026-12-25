@@ -51,6 +51,20 @@ export function addDays(date: string, days: number) {
   return result.toISOString().slice(0, 10);
 }
 
+export function countActive(filters: Filters, today: string) {
+  const defaults = parseFilters({}, today);
+  const changed = (...names: (keyof Filters)[]) =>
+    names.some((name) => String(filters[name]) !== String(defaults[name]));
+  return [
+    changed("place", "lat"),
+    changed("from", "to"),
+    changed("categories"),
+    changed("priceMin", "priceMax"),
+    changed("age"),
+    changed("kind"),
+  ].filter(Boolean).length;
+}
+
 export function parseFilters(params: SearchParams, today: string): Filters {
   const requested = readDate(params.from);
   const from = requested && requested > today ? requested : today;

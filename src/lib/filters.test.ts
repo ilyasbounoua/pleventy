@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseFilters } from "./filters.ts";
+import { countActive, parseFilters } from "./filters.ts";
 
 const today = "2026-12-28";
 
@@ -73,4 +73,14 @@ test("keeps only known categories", () => {
   );
   assert.deepEqual(categories, ["music", "kids"]);
   assert.deepEqual(parseFilters({}, today).categories, []);
+});
+
+test("counts the filters in use", () => {
+  const today = "2026-12-25";
+  const count = (params: Record<string, string>) =>
+    countActive(parseFilters(params, today), today);
+  assert.equal(count({}), 0);
+  assert.equal(count({ q: "jazz", page: "2" }), 0);
+  assert.equal(count({ priceMin: "5", priceMax: "20", place: "Paris" }), 2);
+  assert.equal(count({ to: "2027-01-31", categories: "music,kids" }), 2);
 });

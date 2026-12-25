@@ -591,6 +591,11 @@ footer {
   font-size: 0.875rem;
 }
 
+.toggle,
+.short {
+  display: none;
+}
+
 @media (min-width: 77rem) {
   .filters {
     grid-template-columns: repeat(4, 3fr) repeat(3, 2fr) auto;
@@ -644,7 +649,7 @@ footer {
   }
 
   .hero {
-    padding-bottom: 17rem;
+    padding-bottom: 3.75rem;
   }
 
   .hero::before {
@@ -653,29 +658,78 @@ footer {
   }
 
   .hero::after {
-    top: auto;
+    top: 4.25rem;
     right: 1rem;
-    bottom: 4rem;
-    width: 7.5rem;
-    height: 12rem;
-    background-size: auto 12rem;
+    width: 5rem;
+    height: 8rem;
+    background-size: auto 8rem;
   }
 
   .hero h1 {
-    min-height: 0;
-    padding-top: 1.5rem;
+    padding-top: 1.25rem;
+    font-size: 1.9rem;
+  }
+
+  .hero:not(.small) h1,
+  .hero:not(.small) > p {
+    max-width: calc(100% - 5.5rem);
+  }
+
+  .hero p {
+    padding-top: 0.4rem;
+    font-size: 1rem;
   }
 
   .hero.small {
     padding-bottom: 1.5rem;
   }
 
-  .brand {
-    flex-basis: 100%;
+  header .long,
+  .lang svg {
+    display: none;
   }
 
-  header .primary {
-    flex: 1;
+  header .short {
+    display: inline;
+  }
+
+  .brand {
+    font-size: 1.35rem;
+  }
+
+  .brand::before {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .filters {
+    margin-top: -2.4rem;
+  }
+
+  .toggle {
+    display: inline-flex;
+    grid-column: 1 / -1;
+  }
+
+  .toggle::after {
+    content: "▾";
+  }
+
+  .filters:not(.open) {
+    padding: 0.6rem;
+  }
+
+  .filters:not(.open) > :not(.toggle) {
+    display: none;
+  }
+
+  .map {
+    order: 1;
+    height: 20rem;
+  }
+
+  .card:nth-child(n + 3) {
+    order: 2;
   }
 }
 

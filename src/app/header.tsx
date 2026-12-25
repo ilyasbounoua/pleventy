@@ -18,7 +18,8 @@ export function Header({
         Pleventy
       </a>
       <a className="button primary" href={localPath(lang, "/share")}>
-        {t.share}
+        <span className="long">{t.share}</span>
+        <span className="short">{t.shareShort}</span>
       </a>
       <Dropdown
         className="lang"

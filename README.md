@@ -4,6 +4,7 @@
 
 <div align="center">
 
+[![CI](https://img.shields.io/github/actions/workflow/status/ilyasbounoua/pleventy/ci.yml?branch=master&label=CI&style=for-the-badge&labelColor=0F5A3D)](https://github.com/ilyasbounoua/pleventy/actions/workflows/ci.yml)
 [![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-C8161D?style=for-the-badge&labelColor=0F5A3D)](LICENSE)
 ![Coverage: Paris and its region](https://img.shields.io/badge/coverage-Paris_and_its_region-E8C95A?style=for-the-badge&labelColor=0F5A3D)
 

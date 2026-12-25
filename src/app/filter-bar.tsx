@@ -10,7 +10,7 @@ import {
 } from "react";
 import { CATEGORIES } from "@/lib/categories";
 import type { Place } from "@/lib/events";
-import type { Filters } from "@/lib/filters";
+import { countActive, type Filters } from "@/lib/filters";
 import { type Lang, localPath, messages } from "@/lib/i18n";
 
 import { Dropdown } from "./dropdown";
@@ -43,6 +43,8 @@ export function FilterBar({
       ? { lat: String(filters.lat), lon: String(filters.lon) }
       : { place: filters.place ?? "" },
   );
+  const [open, setOpen] = useState(false);
+  const active = countActive(filters, today);
   const [showMore] = useState(filters.kind !== null);
   const located = "lat" in location;
   const { categories } = filters;
@@ -142,7 +144,7 @@ export function FilterBar({
 
   return (
     <form
-      className="filters"
+      className={open ? "filters open" : "filters"}
       ref={form}
       aria-busy={pending}
       onChange={handleChange}
@@ -152,6 +154,14 @@ export function FilterBar({
       }}
     >
       <input type="hidden" name="q" defaultValue={filters.q} />
+      <button
+        type="button"
+        className="toggle"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {active > 0 ? t.activeFilters(active) : t.filters}
+      </button>
       <div className="place">
         <div className="field">
           <span>{t.place}</span>
