@@ -156,6 +156,18 @@ function townKey(name: string) {
     .trim();
 }
 
+export function readPosition(position: { lat: number; lon: number } | null) {
+  const isInRegion =
+    position !== null &&
+    position.lat > 48.1 &&
+    position.lat < 49.25 &&
+    position.lon > 1.4 &&
+    position.lon < 3.6;
+  return isInRegion
+    ? { lat: position.lat, lon: position.lon }
+    : { lat: null, lon: null };
+}
+
 export function createTownFinder(towns: Town[]): FindTown {
   const byName = new Map(towns.map(({ nom }) => [townKey(nom), nom]));
   return (name, postalCode) => {
@@ -220,8 +232,7 @@ function toEvent(
     venue: record.location_name,
     address: record.location_address,
     ...parsePlace(postalCode, town),
-    lat: record.location_coordinates?.lat ?? null,
-    lon: record.location_coordinates?.lon ?? null,
+    ...readPosition(record.location_coordinates),
     startDate: days[0] ?? "",
     endDate: days.at(-1) ?? "",
     sessions,
