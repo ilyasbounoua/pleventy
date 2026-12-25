@@ -16,6 +16,16 @@ npm run dev
 
 Run `npm run import` daily to refresh events.
 
+## Reviewing shared events
+
+Shared events stay hidden until approved.
+
+```bash
+npm run review
+npm run review -- approve <id> <reason>
+npm run review -- reject <id> <reason>
+```
+
 ## Adding a source
 
 Implement `Source` in `src/sources/` and register it in `src/import.ts`.

@@ -6,6 +6,7 @@ export const TIMEZONE = "Europe/Paris";
 
 export type EventRow = {
   id: string;
+  source: string;
   url: string;
   title: string;
   summary: string | null;
@@ -47,7 +48,7 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
 
   return sql<EventRow[]>`
     SELECT
-      e.id, e.url, e.title, e.summary, e.venue, e.address,
+      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address,
       e.start_date::text AS "startDate", e.end_date::text AS "endDate",
       e.price_type AS "priceType", e.price_min::float8 AS "priceMin",
       e.price_max::float8 AS "priceMax", e.audience_text AS "audienceText",

@@ -1,4 +1,5 @@
 CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
 
 CREATE TABLE IF NOT EXISTS events (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -25,6 +26,9 @@ CREATE TABLE IF NOT EXISTS events (
   age_max integer,
   audience_text text,
   checked_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  review_reason text,
+  reports integer NOT NULL DEFAULT 0,
   UNIQUE (source, source_id)
 );
 

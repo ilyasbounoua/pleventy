@@ -84,6 +84,7 @@ label {
 
 input,
 select,
+textarea,
 button {
   font: inherit;
   padding: 0.4rem 0.6rem;
@@ -166,4 +167,27 @@ fieldset label {
   margin-left: auto;
   padding: 0;
   border: 0;
+}
+
+.share {
+  display: grid;
+  gap: 1rem;
+  border: 0;
+}
+
+.share input,
+.share select,
+.share textarea {
+  width: 100%;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.error {
+  color: var(--accent);
+  font-weight: 600;
 }

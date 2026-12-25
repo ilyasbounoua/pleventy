@@ -63,6 +63,7 @@ test("handles unknown and past-midnight session ends", () => {
 
 test("converts html to text", () => {
   assert.equal(htmlToText("<p>Tarif&nbsp;: <b>5 €</b></p>"), "Tarif : 5 €");
+  assert.equal(htmlToText("ann&eacute;e d&rsquo;or"), "année d’or");
   assert.equal(htmlToText("<p></p>"), null);
 });
 

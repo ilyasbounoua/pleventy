@@ -1,3 +1,4 @@
+import { decodeHTML } from "entities";
 import type { Session, SourceEvent } from "../sources/types.ts";
 
 const AMOUNT = String.raw`\d+(?:[ \u00a0\u202f]\d{3})*(?:[.,]\d{1,2})?`;
@@ -7,22 +8,9 @@ const PRICE_LIST = new RegExp(
   "gi",
 );
 
-const ENTITIES: Record<string, string> = {
-  "&nbsp;": " ",
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&#039;": "'",
-  "&euro;": "€",
-};
-
 export function htmlToText(html: string | null): string | null {
   if (!html) return null;
-  const text = html
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&(?:#?\w+);/g, (entity) => ENTITIES[entity] ?? entity)
+  const text = decodeHTML(html.replace(/<[^>]+>/g, " "))
     .replace(/\s+/g, " ")
     .trim();
   return text || null;

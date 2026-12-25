@@ -11,9 +11,11 @@
     "test": "node --test \"src/**/*.test.ts\"",
     "import": "node --env-file=.env src/import.ts",
     "db:setup": "docker compose up -d --wait && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U pleventy pleventy < db/schema.sql",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "review": "node --env-file=.env src/review.ts"
   },
   "dependencies": {
+    "entities": "^9.0.0",
     "next": "16.5.3",
     "postgres": "^4.3.0",
     "react": "19.3.1",

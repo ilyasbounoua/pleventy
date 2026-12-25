@@ -6,6 +6,7 @@ import { isLang, localPath, messages } from "@/lib/i18n";
 import { FilterBar } from "../filter-bar";
 import { Header } from "../header";
 import { Pagination } from "../pagination";
+import { ReportButton } from "../report-button";
 
 export default async function Home({
   params,
@@ -71,7 +72,20 @@ export default async function Home({
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <p className="checked">{t.source(format.day(event.checkedAt))}</p>
+              {event.source === "community" ? (
+                <p className="checked">
+                  {t.communitySource(format.day(event.checkedAt))}{" "}
+                  <ReportButton
+                    id={event.id}
+                    label={t.report}
+                    done={t.reported}
+                  />
+                </p>
+              ) : (
+                <p className="checked">
+                  {t.source(format.day(event.checkedAt))}
+                </p>
+              )}
             </li>
           ))}
         </ul>

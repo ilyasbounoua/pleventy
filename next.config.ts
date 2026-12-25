@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
-  rewrites: async () => [{ source: "/", destination: "/fr" }],
+  rewrites: async () => [
+    { source: "/", destination: "/fr" },
+    { source: "/share/:path*", destination: "/fr/share/:path*" },
+  ],
 };
 
 export default nextConfig;
