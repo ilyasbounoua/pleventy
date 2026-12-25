@@ -1,9 +1,6 @@
-import {
-  listPlaceRequests,
-  listToReview,
-  reviewEvent,
-} from "./lib/community.ts";
+import { listToReview, reviewEvent } from "./lib/community.ts";
 import { sql } from "./lib/db.ts";
+import { listPlaceRequests } from "./lib/place-requests.ts";
 
 const [command = "list", id, ...words] = process.argv.slice(2);
 const reason = words.join(" ").trim();

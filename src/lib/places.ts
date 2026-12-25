@@ -1,5 +1,9 @@
 import type { Place } from "./events.ts";
 
+const MIN_POPULATION = 500;
+
+export type City = { id: number; name: string; country: string };
+
 export function simplify(text: string) {
   return text
     .normalize("NFD")
@@ -22,4 +26,18 @@ export function searchPlaces(places: Place[], search: string) {
 export function parsePlaceRequest(value: string) {
   const name = value.trim().replace(/\s+/g, " ");
   return /^\p{L}[\p{L}\p{M}' .’-]{1,59}$/u.test(name) ? name : null;
+}
+
+export function pickCity(results: unknown, search: string): City | null {
+  if (!Array.isArray(results)) return null;
+  const city = results.find(
+    (item) =>
+      Number.isSafeInteger(item?.id) &&
+      typeof item.name === "string" &&
+      typeof item.country === "string" &&
+      String(item.feature_code).startsWith("PPL") &&
+      item.population >= MIN_POPULATION &&
+      simplify(item.name) === simplify(search),
+  );
+  return city ? { id: city.id, name: city.name, country: city.country } : null;
 }

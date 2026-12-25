@@ -45,6 +45,7 @@ export default async function Home({
       <div className="hero">
         <Header lang={lang} search={current} />
         <h1>{t.tagline}</h1>
+        <p>{t.coverage}</p>
       </div>
       <main>
         <FilterBar

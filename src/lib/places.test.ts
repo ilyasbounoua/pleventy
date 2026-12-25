@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parsePlaceRequest, searchPlaces } from "./places.ts";
+import { parsePlaceRequest, pickCity, searchPlaces } from "./places.ts";
 
 const places = ["Paris", "Paris 11e", "Cormeilles-en-Parisis", "Évry"].map(
   (label) => ({ value: label === "Paris 11e" ? "75011" : label, label }),
@@ -24,4 +24,31 @@ test("accepts only plausible place names as requests", () => {
   assert.equal(parsePlaceRequest("L'Haÿ-les-Roses"), "L'Haÿ-les-Roses");
   assert.equal(parsePlaceRequest("https://spam.example"), null);
   assert.equal(parsePlaceRequest("x"), null);
+});
+
+const city = (name: string, changes = {}) => ({
+  id: 1,
+  name,
+  country: "France",
+  feature_code: "PPL",
+  population: 44_000,
+  ...changes,
+});
+
+test("accepts only real cities with the requested name", () => {
+  assert.deepEqual(pickCity([city("York"), city("Évry", { id: 2 })], "evry"), {
+    id: 2,
+    name: "Évry",
+    country: "France",
+  });
+  assert.equal(pickCity([city("Merdey")], "merde"), null);
+  assert.equal(
+    pickCity([city("Banane", { population: null })], "banane"),
+    null,
+  );
+  assert.equal(
+    pickCity([city("Alpes", { feature_code: "MT" })], "alpes"),
+    null,
+  );
+  assert.equal(pickCity(undefined, "asdfgh"), null);
 });

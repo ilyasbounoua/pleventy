@@ -20,10 +20,11 @@ export function localPath(lang: Lang, path = "/") {
 
 const fr = {
   locale: "fr-FR",
-  metaTitle: "Pleventy · Que faire à Paris ?",
+  metaTitle: "Pleventy · Que faire autour de vous ?",
   metaDescription:
-    "Les événements à Paris ces prochains jours, filtrés par date, prix, âge et lieu.",
-  tagline: "Que faire à Paris ces prochains jours ?",
+    "Des événements autour de vous, filtrés par lieu, date, catégorie, prix et âge.",
+  tagline: "Que faire autour de vous ?",
+  coverage: "Pour l'instant, à Paris et alentours.",
   chooseLang: "Choisir la langue",
   toggleTheme: "Changer de thème",
   place: "Lieu",
@@ -31,10 +32,12 @@ const fr = {
   nearMe: "Autour de moi",
   searchPlace: "Ville ou code postal",
   noPlace: "Aucun lieu trouvé.",
-  placeMissing: (name: string) => `« ${name} » n'est pas encore couvert.`,
+  placeMissing: (name: string) => `Pas encore d'événements à « ${name} ».`,
   requestPlace: "Demander l'ajout",
-  placeRequested: "Demande notée, merci !",
-  placeFailed: "La demande n'a pas pu être envoyée.",
+  placeRequested: (name: string) => `Demande notée pour ${name}. Merci !`,
+  placeUnknown: (name: string) =>
+    `« ${name} » est introuvable. Vérifiez l'orthographe.`,
+  placeFailed: "Demande impossible pour le moment. Réessayez plus tard.",
   radius: "Rayon (km)",
   from: "Du",
   to: "Au",
@@ -148,7 +151,11 @@ const fr = {
   community: "Partagés par la communauté",
   communityHelp:
     "Des événements proposés par des visiteurs et vérifiés avant publication.",
-  mapSource: "Fond de carte, servi par OpenFreeMap",
+  uses: {
+    map: "Fond de carte, servi par OpenFreeMap",
+    addresses: "Position des événements partagés",
+    cities: "Vérification des villes demandées, via Open-Meteo",
+  },
   pages: "Pages",
   previous: "Précédent",
   next: "Suivant",
@@ -158,10 +165,11 @@ const fr = {
 
 const en: typeof fr = {
   locale: "en-GB",
-  metaTitle: "Pleventy · What's on in Paris?",
+  metaTitle: "Pleventy · What's on around you?",
   metaDescription:
-    "Events in Paris over the coming days, filtered by date, price, age and place.",
-  tagline: "What's on in Paris over the coming days?",
+    "Events around you, filtered by place, date, category, price and age.",
+  tagline: "What's on around you?",
+  coverage: "For now, in and around Paris.",
   chooseLang: "Choose a language",
   toggleTheme: "Switch theme",
   place: "Place",
@@ -169,10 +177,11 @@ const en: typeof fr = {
   nearMe: "Near me",
   searchPlace: "City or postcode",
   noPlace: "No place found.",
-  placeMissing: (name) => `“${name}” isn't covered yet.`,
+  placeMissing: (name) => `No events in “${name}” yet.`,
   requestPlace: "Request it",
-  placeRequested: "Request noted, thank you!",
-  placeFailed: "The request could not be sent.",
+  placeRequested: (name) => `Request noted for ${name}. Thank you!`,
+  placeUnknown: (name) => `“${name}” was not found. Check the spelling.`,
+  placeFailed: "Requests are unavailable right now. Try again later.",
   radius: "Radius (km)",
   from: "From",
   to: "To",
@@ -282,7 +291,11 @@ const en: typeof fr = {
   community: "Shared by the community",
   communityHelp:
     "Events suggested by visitors and reviewed before they appear.",
-  mapSource: "Background map, served by OpenFreeMap",
+  uses: {
+    map: "Background map, served by OpenFreeMap",
+    addresses: "Location of shared events",
+    cities: "Checking requested cities, via Open-Meteo",
+  },
   pages: "Pages",
   previous: "Previous",
   next: "Next",

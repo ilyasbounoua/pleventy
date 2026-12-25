@@ -18,13 +18,29 @@ export const EVENT_SOURCES: SourceInfo[] = [
   },
 ];
 
-export const MAP_SOURCES: SourceInfo[] = [
+export const OTHER_SOURCES: (SourceInfo & {
+  id: "map" | "addresses" | "cities";
+})[] = [
   {
-    id: "openstreetmap",
+    id: "map",
     name: "OpenStreetMap",
     url: "https://www.openstreetmap.org/copyright",
     license: "ODbL",
     licenseUrl: "https://opendatacommons.org/licenses/odbl/",
+  },
+  {
+    id: "addresses",
+    name: "Base Adresse Nationale",
+    url: "https://adresse.data.gouv.fr/",
+    license: "Licence Ouverte 2.0",
+    licenseUrl: "https://www.data.gouv.fr/pages/legal/licences/etalab-2.0",
+  },
+  {
+    id: "cities",
+    name: "GeoNames",
+    url: "https://www.geonames.org/",
+    license: "CC BY 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
   },
 ];
 

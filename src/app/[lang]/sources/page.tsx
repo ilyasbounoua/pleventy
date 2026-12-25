@@ -5,7 +5,7 @@ import { isLang, localPath, messages } from "@/lib/i18n";
 import {
   COMMUNITY,
   EVENT_SOURCES,
-  MAP_SOURCES,
+  OTHER_SOURCES,
   type SourceInfo,
 } from "@/sources/catalog";
 import { Footer } from "../../footer";
@@ -66,10 +66,10 @@ export default async function Sources({
             </p>
             <p className="muted">{describe(COMMUNITY)}</p>
           </li>
-          {MAP_SOURCES.map((source) => (
+          {OTHER_SOURCES.map((source) => (
             <li key={source.id} className="card content">
               {name(source)}
-              <p className="muted">{t.mapSource}</p>
+              <p className="muted">{t.uses[source.id]}</p>
             </li>
           ))}
         </ul>

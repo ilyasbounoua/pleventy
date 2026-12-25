@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import type { Place } from "@/lib/events";
 import { type Lang, messages } from "@/lib/i18n";
 import { parsePlaceRequest, searchPlaces } from "@/lib/places";
@@ -20,8 +20,8 @@ export function PlacePicker({
 }) {
   const t = messages[lang];
   const [search, setSearch] = useState("");
-  const [requested, setRequested] = useState("");
-  const [failed, setFailed] = useState(false);
+  const [answer, setAnswer] = useState("");
+  const [pending, startTransition] = useTransition();
   const found = search.trim() ? searchPlaces(options, search) : options;
   const current = options.find((option) => option.value === value);
   const label = current?.label ?? value;
@@ -37,10 +37,13 @@ export function PlacePicker({
     onSelect(chosen);
   }
 
-  async function request(name: string) {
-    const saved = await requestPlace(name).catch(() => false);
-    setFailed(!saved);
-    if (saved) setRequested(name);
+  function request(name: string) {
+    startTransition(async () => {
+      const reply = await requestPlace(name, lang).catch(() => null);
+      if (reply?.result === "saved") setAnswer(t.placeRequested(reply.name));
+      else if (reply?.result === "unknown") setAnswer(t.placeUnknown(name));
+      else setAnswer(t.placeFailed);
+    });
   }
 
   return (
@@ -55,11 +58,12 @@ export function PlacePicker({
         placeholder={t.searchPlace}
         value={search}
         maxLength={60}
+        readOnly={pending}
         autoComplete="off"
         onChange={(event) => {
           event.stopPropagation();
           setSearch(event.target.value);
-          setFailed(false);
+          setAnswer("");
         }}
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
@@ -83,14 +87,15 @@ export function PlacePicker({
       </div>
       <div className="missing" aria-live="polite">
         {found.length === 0 && !missing && <p>{t.noPlace}</p>}
-        {missing && missing === requested && <p>{t.placeRequested}</p>}
-        {missing && missing !== requested && (
-          <>
-            <p>{failed ? t.placeFailed : t.placeMissing(missing)}</p>
-            <button type="button" onClick={() => request(missing)}>
-              {t.requestPlace}
-            </button>
-          </>
+        {missing && <p>{answer || t.placeMissing(missing)}</p>}
+        {missing && !answer && (
+          <button
+            type="button"
+            disabled={pending}
+            onClick={() => request(missing)}
+          >
+            {pending ? t.working : t.requestPlace}
+          </button>
         )}
       </div>
     </Dropdown>

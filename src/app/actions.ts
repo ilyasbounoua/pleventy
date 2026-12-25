@@ -1,13 +1,13 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { reportEvent, savePlaceRequest, saveSubmission } from "@/lib/community";
+import { reportEvent, saveSubmission } from "@/lib/community";
 import { TIMEZONE } from "@/lib/events";
 import { type Draft, EMPTY_DRAFT, extractDraft } from "@/lib/extract";
 import { geocode } from "@/lib/geocode";
 import { isLang, localPath } from "@/lib/i18n";
-import { parsePlaceRequest } from "@/lib/places";
+import { savePlaceRequest } from "@/lib/place-requests";
 import { fetchPage, parsePublicUrl } from "@/lib/safe-fetch";
 import { type DraftError, parseSubmission } from "@/lib/submission";
 
@@ -89,7 +89,9 @@ export async function report(id: string) {
   if (/^\d{1,18}$/.test(id)) await reportEvent(id);
 }
 
-export async function requestPlace(value: string) {
-  const name = typeof value === "string" ? parsePlaceRequest(value) : null;
-  return name !== null && savePlaceRequest(name);
+export async function requestPlace(value: string, lang: string) {
+  if (typeof value !== "string") return { result: "unknown" as const };
+  const forwarded = (await headers()).get("x-forwarded-for");
+  const visitor = forwarded?.split(",").at(-1)?.trim() ?? "";
+  return savePlaceRequest(value, isLang(lang) ? lang : "fr", visitor);
 }

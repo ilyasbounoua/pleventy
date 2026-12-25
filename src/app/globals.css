@@ -120,12 +120,19 @@ button,
   position: relative;
   z-index: 1;
   max-width: 36rem;
-  min-height: 11rem;
   padding-top: 3rem;
   font-size: clamp(2.3rem, 5vw, 3.6rem);
   font-weight: 800;
   line-height: 1.04;
   text-wrap: balance;
+}
+
+.hero p {
+  position: relative;
+  z-index: 1;
+  min-height: 4rem;
+  padding-top: 0.75rem;
+  font-size: 1.15rem;
 }
 
 .hero.small {
