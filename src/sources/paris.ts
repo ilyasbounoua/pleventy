@@ -108,6 +108,7 @@ function toEvent(record: ParisRecord): SourceEvent {
       (record.qfap_tags ?? "").split(";").map((tag) => tag.trim()),
       CATEGORIES,
     ),
+    soldOut: false,
   };
 }
 

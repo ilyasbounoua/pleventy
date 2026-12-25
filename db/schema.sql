@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS events (
   age_max integer,
   audience_text text,
   categories text[] NOT NULL DEFAULT '{other}',
+  sold_out boolean NOT NULL DEFAULT false,
+  duplicate_of bigint REFERENCES events ON DELETE SET NULL,
   checked_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
   review_reason text,
@@ -34,6 +36,8 @@ CREATE TABLE IF NOT EXISTS events (
 );
 
 CREATE INDEX IF NOT EXISTS events_location_idx ON events USING gist (location);
+
+CREATE INDEX IF NOT EXISTS events_duplicate_of_idx ON events (duplicate_of);
 
 CREATE TABLE IF NOT EXISTS sessions (
   event_id bigint NOT NULL REFERENCES events ON DELETE CASCADE,

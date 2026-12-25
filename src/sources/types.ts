@@ -29,6 +29,7 @@ export type SourceEvent = {
   ageMax: number | null;
   audienceText: string | null;
   categories: Category[];
+  soldOut: boolean;
 };
 
 export type Source = {

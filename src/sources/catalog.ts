@@ -16,6 +16,13 @@ export const EVENT_SOURCES: SourceInfo[] = [
     license: "ODbL",
     licenseUrl: "https://opendatacommons.org/licenses/odbl/",
   },
+  {
+    id: "openagenda-idf",
+    name: "OpenAgenda, Île-de-France",
+    url: "https://data.iledefrance.fr/explore/dataset/evenements-publics-cibul/",
+    license: "Licence Ouverte 2.0",
+    licenseUrl: "https://www.data.gouv.fr/pages/legal/licences/etalab-2.0",
+  },
 ];
 
 export const OTHER_SOURCES: (SourceInfo & {

@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import type { EventRow } from "@/lib/events";
 import { createFormatter } from "@/lib/format";
 import { type Lang, messages } from "@/lib/i18n";
@@ -41,12 +42,21 @@ export function EventCard({ lang, event }: { lang: Lang; event: EventRow }) {
           </p>
         )}
         <p>
-          <strong>{format.price(event)}</strong> · {format.age(event)}
+          <strong>{event.soldOut ? t.soldOut : format.price(event)}</strong> ·{" "}
+          {format.age(event)}
         </p>
         <p className="muted small">
           {event.source === COMMUNITY
             ? t.communitySource(checked)
             : t.source(sourceName(event.source), checked)}
+          {event.alsoFrom.map(({ source, url }) => (
+            <Fragment key={source}>
+              {" · "}
+              <a href={url} target="_blank" rel="noreferrer">
+                {t.alsoOn(sourceName(source))}
+              </a>
+            </Fragment>
+          ))}
         </p>
         {event.source === COMMUNITY && (
           <ReportButton id={event.id} label={t.report} done={t.reported} />

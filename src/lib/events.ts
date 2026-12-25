@@ -22,6 +22,8 @@ export type EventRow = {
   ageMax: number | null;
   audienceText: string | null;
   categories: Category[];
+  soldOut: boolean;
+  alsoFrom: { source: string; url: string }[];
   checkedAt: Date;
   nextSession: Date | null;
   isOneOff: boolean;
@@ -50,7 +52,7 @@ function matching(filters: Filters) {
       ORDER BY starts_at
       LIMIT 1
     ) s ON true
-    WHERE e.status = 'approved'
+    WHERE e.status = 'approved' AND e.duplicate_of IS NULL
       AND (
         s.starts_at IS NOT NULL
         OR (NOT e.has_sessions AND e.start_date <= ${to}::date AND e.end_date >= ${from}::date)
@@ -70,6 +72,12 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
   return sql<EventRow[]>`
     SELECT
       e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.categories,
+      e.sold_out AS "soldOut",
+      ARRAY(
+        SELECT DISTINCT ON (source) jsonb_build_object('source', source, 'url', url)
+        FROM events WHERE duplicate_of = e.id AND source <> e.source
+        ORDER BY source, id
+      ) AS "alsoFrom",
       e.start_date::text AS "startDate", e.end_date::text AS "endDate",
       e.price_type AS "priceType", e.price_min::float8 AS "priceMin",
       e.price_max::float8 AS "priceMax", e.audience_text AS "audienceText",
@@ -128,6 +136,7 @@ export async function findPlaces(): Promise<Place[]> {
       coalesce(array_agg(DISTINCT postal_code) FILTER (WHERE postal_code IS NOT NULL), '{}') AS "postalCodes"
     FROM events
     WHERE status = 'approved' AND city IS NOT NULL
+      AND end_date >= (now() AT TIME ZONE ${TIMEZONE})::date
     GROUP BY city
     ORDER BY city <> 'Paris', city
   `;

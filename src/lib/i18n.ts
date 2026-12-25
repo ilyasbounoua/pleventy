@@ -24,7 +24,7 @@ const fr = {
   metaDescription:
     "Des événements autour de vous, filtrés par lieu, date, catégorie, prix et âge.",
   tagline: "Que faire autour de vous ?",
-  coverage: "Pour l'instant, à Paris et alentours.",
+  coverage: "Pour l'instant, à Paris et en Île-de-France.",
   chooseLang: "Choisir la langue",
   toggleTheme: "Changer de thème",
   place: "Lieu",
@@ -100,6 +100,8 @@ const fr = {
   until: (date: string) => `jusqu'au ${date}`,
   source: (name: string, date: string) =>
     `Source : ${name}, vérifié le ${date}`,
+  alsoOn: (name: string) => `aussi sur ${name}`,
+  soldOut: "Complet",
   communitySource: (date: string) =>
     `Partagé par la communauté, vérifié le ${date}`,
   report: "Signaler",
@@ -176,7 +178,7 @@ const en: typeof fr = {
   metaDescription:
     "Events around you, filtered by place, date, category, price and age.",
   tagline: "What's on around you?",
-  coverage: "For now, in and around Paris.",
+  coverage: "For now, in Paris and its region.",
   chooseLang: "Choose a language",
   toggleTheme: "Switch theme",
   place: "Place",
@@ -250,6 +252,8 @@ const en: typeof fr = {
   scheduleUnknown: "check the schedule",
   until: (date) => `until ${date}`,
   source: (name, date) => `Source: ${name}, checked on ${date}`,
+  alsoOn: (name) => `also on ${name}`,
+  soldOut: "Sold out",
   communitySource: (date) => `Shared by the community, checked on ${date}`,
   report: "Report",
   reported: "Reported, thank you",
