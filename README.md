@@ -23,3 +23,7 @@ Implement `Source` in `src/sources/` and register it in `src/import.ts`.
 ## Data
 
 Events come from [Que faire à Paris](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/), Ville de Paris.
+
+## License
+
+[AGPL-3.0](LICENSE)
