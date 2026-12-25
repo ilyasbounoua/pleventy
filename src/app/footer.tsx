@@ -4,7 +4,12 @@ export function Footer({ lang }: { lang: Lang }) {
   const t = messages[lang];
   return (
     <footer>
-      <span>{t.license}</span>
+      <span>
+        {t.createdBy}{" "}
+        <a href="https://github.com/ilyasbounoua">Ilyas Bounoua</a>
+        {" · "}
+        {t.license}
+      </span>
       <a href={localPath(lang, "/sources")}>{t.sources}</a>
     </footer>
   );

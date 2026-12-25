@@ -36,4 +36,6 @@ Events come from [Que faire à Paris](https://opendata.paris.fr/explore/dataset/
 
 ## License
 
+Copyright (C) 2026 [Ilyas Bounoua](https://github.com/ilyasbounoua)
+
 [AGPL-3.0](LICENSE)
