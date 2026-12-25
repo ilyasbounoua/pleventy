@@ -54,3 +54,14 @@ test("uses either a chosen place or the current position", () => {
   assert.equal(located.place, null);
   assert.equal(located.lat, 48.86);
 });
+
+test("reads the event kind", () => {
+  assert.equal(parseFilters({ kind: "one-off" }, today).kind, "one-off");
+  assert.equal(parseFilters({ kind: "other" }, today).kind, null);
+});
+
+test("never starts in the past", () => {
+  const filters = parseFilters({ from: "2026-12-01", to: "2026-12-05" }, today);
+  assert.equal(filters.from, today);
+  assert.equal(filters.to, "2027-01-03");
+});

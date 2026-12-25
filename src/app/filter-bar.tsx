@@ -10,20 +10,24 @@ import {
 } from "react";
 import type { Place } from "@/lib/events";
 import type { Filters } from "@/lib/filters";
+import { type Lang, localPath, messages } from "@/lib/i18n";
 
 type Location = { place: string } | { lat: string; lon: string };
 
 const HERE = "here";
 
 export function FilterBar({
+  lang,
   filters,
   places,
   today,
 }: {
+  lang: Lang;
   filters: Filters;
   places: Place[];
   today: string;
 }) {
+  const t = messages[lang];
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -35,6 +39,7 @@ export function FilterBar({
       ? { lat: String(filters.lat), lon: String(filters.lon) }
       : { place: filters.place ?? "" },
   );
+  const [showMore] = useState(filters.kind !== null);
   const located = "lat" in location;
 
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -48,18 +53,36 @@ export function FilterBar({
       if (typeof value === "string" && value) query.set(key, value);
     }
     if ("place" in newLocation) query.delete("radius");
-    startTransition(() => router.replace(`/?${query}`, { scroll: false }));
+    startTransition(() =>
+      router.replace(`${localPath(lang)}?${query}`, { scroll: false }),
+    );
+  }
+
+  function dateInputs() {
+    return ["from", "to"].map(
+      (name) => form.current?.elements.namedItem(name) as HTMLInputElement,
+    );
   }
 
   function handleChange(event: ChangeEvent<HTMLFormElement>) {
-    const from = form.current?.elements.namedItem("from") as HTMLInputElement;
-    const to = form.current?.elements.namedItem("to") as HTMLInputElement;
-    if (from.value && to.value && to.value < from.value) {
-      if ((event.target as Element) === to) from.value = to.value;
-      else to.value = from.value;
-    }
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => apply(location), 400);
+    const [from, to] = dateInputs();
+    if ([from, to].some(({ value }) => value && value < today)) return;
+    const changedTo = (event.target as Element) === to;
+    timer.current = setTimeout(() => {
+      if (from.value && to.value && to.value < from.value) {
+        if (changedTo) from.value = to.value;
+        else to.value = from.value;
+      }
+      apply(location);
+    }, 400);
+  }
+
+  function replacePastDates() {
+    const past = dateInputs().filter(({ value }) => value && value < today);
+    if (past.length === 0) return;
+    for (const input of past) input.value = today;
+    apply(location);
   }
 
   function changeLocation(value: string) {
@@ -71,10 +94,10 @@ export function FilterBar({
       return;
     }
     if (!navigator.geolocation) {
-      setMessage("Localisation indisponible");
+      setMessage(t.noLocation);
       return;
     }
-    setMessage("Localisation…");
+    setMessage(t.locating);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         if (request !== locationRequest.current) return;
@@ -88,7 +111,7 @@ export function FilterBar({
       },
       () => {
         if (request === locationRequest.current) {
-          setMessage("Localisation indisponible");
+          setMessage(t.noLocation);
         }
       },
       { timeout: 10_000 },
@@ -106,7 +129,7 @@ export function FilterBar({
       }}
     >
       <label>
-        Lieu
+        {t.place}
         <select
           value={located ? HERE : location.place}
           onChange={(event) => {
@@ -114,8 +137,8 @@ export function FilterBar({
             changeLocation(event.target.value);
           }}
         >
-          <option value="">Partout</option>
-          <option value={HERE}>Autour de moi</option>
+          <option value="">{t.everywhere}</option>
+          <option value={HERE}>{t.nearMe}</option>
           {places.map(({ value, label }) => (
             <option key={value} value={value}>
               {label}
@@ -125,7 +148,7 @@ export function FilterBar({
       </label>
       {located && (
         <label>
-          Rayon (km)
+          {t.radius}
           <input
             type="number"
             name="radius"
@@ -136,20 +159,27 @@ export function FilterBar({
         </label>
       )}
       <label>
-        Du
+        {t.from}
         <input
           type="date"
           name="from"
+          onBlur={replacePastDates}
           min={today}
           defaultValue={filters.from}
         />
       </label>
       <label>
-        Au
-        <input type="date" name="to" min={today} defaultValue={filters.to} />
+        {t.to}
+        <input
+          type="date"
+          name="to"
+          onBlur={replacePastDates}
+          min={today}
+          defaultValue={filters.to}
+        />
       </label>
       <label>
-        Prix min (€)
+        {t.priceMin}
         <input
           type="number"
           name="priceMin"
@@ -159,7 +189,7 @@ export function FilterBar({
         />
       </label>
       <label>
-        Prix max (€)
+        {t.priceMax}
         <input
           type="number"
           name="priceMax"
@@ -169,7 +199,7 @@ export function FilterBar({
         />
       </label>
       <label>
-        Âge
+        {t.age}
         <input
           type="number"
           name="age"
@@ -178,6 +208,27 @@ export function FilterBar({
           defaultValue={filters.age ?? ""}
         />
       </label>
+      <details open={showMore}>
+        <summary>{t.moreFilters}</summary>
+        <fieldset>
+          <legend>{t.kind}</legend>
+          {[
+            { value: "", label: t.kindAll },
+            { value: "one-off", label: t.kindOneOff },
+            { value: "ongoing", label: t.kindOngoing },
+          ].map(({ value, label }) => (
+            <label key={value}>
+              <input
+                type="radio"
+                name="kind"
+                value={value}
+                defaultChecked={value === (filters.kind ?? "")}
+              />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+      </details>
       <output>{message}</output>
     </form>
   );

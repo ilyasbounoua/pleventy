@@ -16,6 +16,8 @@ export type EventRow = {
   priceType: PriceType;
   priceMin: number | null;
   priceMax: number | null;
+  ageMin: number | null;
+  ageMax: number | null;
   audienceText: string | null;
   checkedAt: Date;
   nextSession: Date | null;
@@ -25,8 +27,19 @@ export type EventRow = {
 };
 
 export async function findEvents(filters: Filters): Promise<EventRow[]> {
-  const { from, to, priceMin, priceMax, age, place, lat, lon, radius, page } =
-    filters;
+  const {
+    from,
+    to,
+    priceMin,
+    priceMax,
+    age,
+    kind,
+    place,
+    lat,
+    lon,
+    radius,
+    page,
+  } = filters;
   const here =
     lat === null || lon === null
       ? null
@@ -38,6 +51,7 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
       e.start_date::text AS "startDate", e.end_date::text AS "endDate",
       e.price_type AS "priceType", e.price_min::float8 AS "priceMin",
       e.price_max::float8 AS "priceMax", e.audience_text AS "audienceText",
+      e.age_min AS "ageMin", e.age_max AS "ageMax",
       e.checked_at AS "checkedAt", s.starts_at AS "nextSession",
       e.is_one_off AS "isOneOff",
       ${here ? sql`ST_Distance(e.location, ${here})` : sql`NULL::float8`} AS distance,
@@ -61,6 +75,7 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
       ${priceMax === null ? sql`` : sql`AND (e.price_min <= ${priceMax} OR (e.price_min IS NULL AND (e.price_type <> 'paid' OR ${priceMax > 0})))`}
       ${place === null ? sql`` : sql`AND ${place} IN (e.city, e.postal_code)`}
       ${age === null ? sql`` : sql`AND coalesce(e.age_min, 0) <= ${age} AND coalesce(e.age_max, 999) >= ${age}`}
+      ${kind === null ? sql`` : sql`AND e.is_one_off = ${kind === "one-off"}`}
       ${here ? sql`AND ST_DWithin(e.location, ${here}, ${radius * 1000})` : sql``}
     ORDER BY e.is_one_off DESC, s.starts_at NULLS LAST, e.end_date, e.id
     LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}

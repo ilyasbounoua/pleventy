@@ -2,12 +2,15 @@ export const PAGE_SIZE = 20;
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
+export type Kind = "one-off" | "ongoing";
+
 export type Filters = {
   from: string;
   to: string;
   priceMin: number | null;
   priceMax: number | null;
   age: number | null;
+  kind: Kind | null;
   place: string | null;
   lat: number | null;
   lon: number | null;
@@ -52,6 +55,10 @@ export function parseFilters(params: SearchParams, today: string): Filters {
     priceMin: readNumber(params.priceMin, 0, 100_000),
     priceMax: readNumber(params.priceMax, 0, 100_000),
     age: age === null ? null : Math.floor(age),
+    kind:
+      params.kind === "one-off" || params.kind === "ongoing"
+        ? params.kind
+        : null,
     place:
       !located && typeof params.place === "string" && params.place
         ? params.place
