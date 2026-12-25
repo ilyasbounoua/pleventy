@@ -1,0 +1,57 @@
+export const PAGE_SIZE = 50;
+
+export type SearchParams = Record<string, string | string[] | undefined>;
+
+export type Filters = {
+  from: string;
+  to: string;
+  price: number | null;
+  age: number | null;
+  lat: number | null;
+  lon: number | null;
+  radius: number;
+  page: number;
+};
+
+function readDate(value: unknown): string | null {
+  if (typeof value !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(value)) {
+    return null;
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+    ? value
+    : null;
+}
+
+function readNumber(value: unknown, min: number, max: number): number | null {
+  if (typeof value !== "string" || value.trim() === "") return null;
+  const number = Number(value);
+  return number >= min && number <= max ? number : null;
+}
+
+function addDays(date: string, days: number) {
+  const result = new Date(`${date}T00:00:00Z`);
+  result.setUTCDate(result.getUTCDate() + days);
+  return result.toISOString().slice(0, 10);
+}
+
+export function parseFilters(params: SearchParams, today: string): Filters {
+  const requested = readDate(params.from);
+  const from = requested && requested > today ? requested : today;
+  const to = readDate(params.to);
+  const age = readNumber(params.age, 0, 120);
+  const lat = readNumber(params.lat, -90, 90);
+  const lon = readNumber(params.lon, -180, 180);
+  const located = lat !== null && lon !== null;
+  return {
+    from,
+    to: to && to >= from ? to : addDays(from, 6),
+    price: readNumber(params.price, 0, 100_000),
+    age: age === null ? null : Math.floor(age),
+    lat: located ? lat : null,
+    lon: located ? lon : null,
+    radius: readNumber(params.radius, 1, 50) ?? 5,
+    page: Math.floor(readNumber(params.page, 1, 10_000) ?? 1),
+  };
+}

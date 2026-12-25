@@ -1,0 +1,37 @@
+CREATE EXTENSION IF NOT EXISTS postgis;
+
+CREATE TABLE IF NOT EXISTS events (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  source text NOT NULL,
+  source_id text NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  url text NOT NULL,
+  title text NOT NULL,
+  summary text,
+  venue text,
+  address text,
+  location geography(Point, 4326),
+  start_date date NOT NULL,
+  end_date date NOT NULL,
+  has_sessions boolean NOT NULL,
+  price_type text NOT NULL CHECK (price_type IN ('free', 'conditional', 'paid', 'unknown')),
+  price_min numeric,
+  price_max numeric,
+  price_text text,
+  age_min integer,
+  age_max integer,
+  audience_text text,
+  checked_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (source, source_id)
+);
+
+CREATE INDEX IF NOT EXISTS events_location_idx ON events USING gist (location);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  event_id bigint NOT NULL REFERENCES events ON DELETE CASCADE,
+  starts_at timestamptz NOT NULL,
+  ends_at timestamptz,
+  PRIMARY KEY (event_id, starts_at)
+);
+
+CREATE INDEX IF NOT EXISTS sessions_starts_at_idx ON sessions (starts_at);

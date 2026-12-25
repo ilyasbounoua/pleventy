@@ -1,0 +1,33 @@
+{
+  "name": "pleventy",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check",
+    "format": "biome format --write",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "import": "node --env-file=.env src/import.ts",
+    "db:setup": "docker compose up -d --wait && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U pleventy pleventy < db/schema.sql",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "postgres": "^4.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.2",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  }
+}

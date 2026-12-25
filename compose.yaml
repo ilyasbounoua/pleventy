@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    environment:
+      POSTGRES_USER: pleventy
+      POSTGRES_PASSWORD: pleventy
+      POSTGRES_DB: pleventy
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U pleventy
+      interval: 2s
+      retries: 30
+
+volumes:
+  db:
