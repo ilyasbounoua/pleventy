@@ -177,11 +177,12 @@ const fr = {
     address: "Votre adresse email",
     subscribe: "S'inscrire",
     privacy:
-      "Nous gardons seulement votre adresse, votre langue et votre lieu. Tout est supprimé quand vous vous désinscrivez.",
+      "Nous gardons seulement votre adresse, votre langue et vos choix. Tout est supprimé quand vous vous désinscrivez.",
     sent: "Regardez vos emails : un lien vous attend pour confirmer.",
     errors: {
       email: "Vérifiez l'adresse email.",
       place: "Choisissez un lieu de la liste.",
+      categories: "Gardez au moins une catégorie.",
       busy: "Trop de demandes en ce moment. Réessayez plus tard.",
       failed: "L'email n'a pas pu partir. Réessayez plus tard.",
     },
@@ -189,6 +190,9 @@ const fr = {
       `Recevoir les sorties gratuites chaque vendredi à ${email} ?`,
     confirm: "Confirmer",
     active: (email: string) => `L'email du vendredi arrive à ${email}.`,
+    categories: "Décochez ce qui ne vous intéresse pas",
+    tickAll: "Tout cocher",
+    untickAll: "Tout décocher",
     save: "Enregistrer",
     saved: "C'est enregistré.",
     unsubscribe: "Se désinscrire",
@@ -199,8 +203,8 @@ const fr = {
       "Pour recevoir les sorties gratuites du week-end chaque vendredi, confirmez votre inscription. Si vous n'avez rien demandé, ignorez cet email.",
     manageSubject: "Votre inscription à Pleventy est déjà active",
     manageText:
-      "Cette adresse reçoit déjà l'email du vendredi. Vous pouvez changer de lieu ou vous désinscrire.",
-    manage: "Changer de lieu ou se désinscrire",
+      "Cette adresse reçoit déjà l'email du vendredi. Vous pouvez changer vos choix ou vous désinscrire.",
+    manage: "Changer mes choix ou me désinscrire",
     weekendSubject: (count: number) =>
       count === 1
         ? "Ce week-end : 1 sortie gratuite"
@@ -370,17 +374,21 @@ const en: typeof fr = {
     address: "Your email address",
     subscribe: "Subscribe",
     privacy:
-      "We only keep your address, language and place. Everything is deleted when you unsubscribe.",
+      "We only keep your address, language and choices. Everything is deleted when you unsubscribe.",
     sent: "Check your inbox: a link is waiting for you to confirm.",
     errors: {
       email: "Check the email address.",
       place: "Choose a place from the list.",
+      categories: "Keep at least one category.",
       busy: "Too many requests right now. Try again later.",
       failed: "The email could not be sent. Try again later.",
     },
     confirmHelp: (email) => `Get free events every Friday at ${email}?`,
     confirm: "Confirm",
     active: (email) => `The Friday email goes to ${email}.`,
+    categories: "Untick what does not interest you",
+    tickAll: "Tick all",
+    untickAll: "Untick all",
     save: "Save",
     saved: "Saved.",
     unsubscribe: "Unsubscribe",
@@ -391,8 +399,8 @@ const en: typeof fr = {
       "To get the weekend's free events every Friday, confirm your subscription. If you did not ask for this, ignore this email.",
     manageSubject: "You are already subscribed to Pleventy",
     manageText:
-      "This address already gets the Friday email. You can change the place or unsubscribe.",
-    manage: "Change place or unsubscribe",
+      "This address already gets the Friday email. You can change your choices or unsubscribe.",
+    manage: "Change my choices or unsubscribe",
     weekendSubject: (count) =>
       count === 1
         ? "This weekend: 1 free event"

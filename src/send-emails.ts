@@ -1,3 +1,4 @@
+import { CATEGORIES } from "./lib/categories.ts";
 import { sql } from "./lib/db.ts";
 import { type EventRow, findFreePicks, findPlaces } from "./lib/events.ts";
 import { currentDay, TIMEZONE } from "./lib/filters.ts";
@@ -11,16 +12,18 @@ const EVENTS_PER_EMAIL = 12;
 
 const { from, to } = weekend(currentDay(TIMEZONE));
 const places = await findPlaces();
-const picks = new Map<string | null, EventRow[]>();
+const picks = new Map<string, EventRow[]>();
 const counts = { sent: 0, empty: 0, failed: 0 };
 
 await deleteUnconfirmed();
 
-for (const { id, email, token, lang, place } of await findUnsent(to)) {
+for (const subscriber of await findUnsent(to)) {
+  const { id, email, token, lang, place, skipped } = subscriber;
+  const choices = JSON.stringify([place, skipped]);
   const events =
-    picks.get(place) ??
-    (await findFreePicks(from, to, place, EVENTS_PER_EMAIL));
-  picks.set(place, events);
+    picks.get(choices) ??
+    (await findFreePicks(from, to, subscriber, EVENTS_PER_EMAIL));
+  picks.set(choices, events);
   if (events.length === 0) {
     counts.empty++;
     continue;
@@ -30,6 +33,9 @@ for (const { id, email, token, lang, place } of await findUnsent(to)) {
     to,
     priceMax: "0",
     ...(place && { place }),
+    ...(skipped.length > 0 && {
+      categories: CATEGORIES.filter((name) => !skipped.includes(name)).join(),
+    }),
   });
   const content = weekendEmail({
     lang,

@@ -29,7 +29,7 @@ No ads, no account.
 - Repeats between sources hidden
 - Source and last check date on every event
 - Event sharing: paste a link, and it is published after review
-- Friday email with free events for the weekend, by place
+- Friday email with free events for the weekend, by place and category
 - Requests for cities not covered yet
 - French and English, light and dark themes
 

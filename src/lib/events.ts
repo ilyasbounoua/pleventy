@@ -122,7 +122,7 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
 export async function findFreePicks(
   from: string,
   to: string,
-  place: string | null,
+  { place, skipped }: { place: string | null; skipped: Category[] },
   count: number,
 ): Promise<EventRow[]> {
   const filters = { ...parseFilters({}, from), to, place };
@@ -130,6 +130,7 @@ export async function findFreePicks(
     SELECT ${columns(filters)}, count(*) OVER ()::int AS total
     ${matching(filters)}
       AND e.price_type = 'free' AND NOT e.sold_out AND s.starts_at IS NOT NULL
+      AND e.categories[1] <> ALL(${skipped}::text[])
       AND e.title !~* '(don|collecte) d[eu] sang'
     ORDER BY
       row_number() OVER (

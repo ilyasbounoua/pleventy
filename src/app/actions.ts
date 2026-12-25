@@ -2,6 +2,7 @@
 
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { type Category, readSkipped } from "@/lib/categories";
 import { reportEvent, saveSubmission } from "@/lib/community";
 import { findPlaces } from "@/lib/events";
 import { type Draft, EMPTY_DRAFT, extractDraft } from "@/lib/extract";
@@ -121,7 +122,8 @@ export async function requestPlace(value: string, lang: string) {
 export type EmailState = {
   email: string;
   place: string;
-  result: "sent" | "email" | "place" | "busy" | "failed" | null;
+  skipped: Category[];
+  result: "sent" | "email" | "place" | "categories" | "busy" | "failed" | null;
 };
 
 async function readPlace(data: FormData) {
@@ -140,7 +142,9 @@ export async function subscribeByEmail(
   _state: EmailState,
   data: FormData,
 ): Promise<EmailState> {
+  const skipped = readSkipped(data.getAll("categories"));
   const fields = {
+    skipped: skipped ?? [],
     email: readField(data, "email"),
     place: readField(data, "place"),
   };
@@ -148,10 +152,10 @@ export async function subscribeByEmail(
   if (!email) return { ...fields, result: "email" };
   const place = await readPlace(data);
   if (place === undefined) return { ...fields, result: "place" };
+  if (!skipped) return { ...fields, result: "categories" };
   const result = await subscribe(
     email,
-    readLang(data),
-    place,
+    { lang: readLang(data), place, skipped },
     await readVisitor(),
   );
   return { ...fields, result };
@@ -169,8 +173,14 @@ export async function confirmEmail(data: FormData) {
 
 export async function saveEmail(data: FormData) {
   const place = await readPlace(data);
+  const skipped = readSkipped(data.getAll("categories"));
   if (place === undefined) redirect(managePath(data));
-  await updateSubscriber(readField(data, "token"), readLang(data), place);
+  if (!skipped) redirect(`${managePath(data)}?error=1`);
+  await updateSubscriber(readField(data, "token"), {
+    lang: readLang(data),
+    place,
+    skipped,
+  });
   redirect(`${managePath(data)}?saved=1`);
 }
 

@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import type { Place } from "@/lib/events";
 import { type Lang, messages } from "@/lib/i18n";
 import { type EmailState, subscribeByEmail } from "./actions";
+import { CategoryChoice } from "./category-choice";
 import { PlaceSelect } from "./place-select";
 
-const START: EmailState = { email: "", place: "", result: null };
+const START: EmailState = { email: "", place: "", skipped: [], result: null };
 
 export function EmailForm({ lang, places }: { lang: Lang; places: Place[] }) {
   const t = messages[lang];
@@ -33,6 +34,7 @@ export function EmailForm({ lang, places }: { lang: Lang; places: Place[] }) {
         />
       </label>
       <PlaceSelect lang={lang} places={places} value={state.place} />
+      <CategoryChoice lang={lang} skipped={state.skipped} />
       {state.result && (
         <p className="error" role="alert">
           {t.mail.errors[state.result]}

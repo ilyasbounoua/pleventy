@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type { Category } from "./categories.ts";
 import { sql } from "./db.ts";
 import type { Lang } from "./i18n.ts";
 import { createLimiter } from "./limit.ts";
@@ -11,19 +12,22 @@ const allowAll = createLimiter(200, HOUR_MS);
 const allowVisitor = createLimiter(10, HOUR_MS);
 const allowAddress = createLimiter(3, 24 * HOUR_MS);
 
-export type Subscriber = {
+export type Choices = {
+  lang: Lang;
+  place: string | null;
+  skipped: Category[];
+};
+
+export type Subscriber = Choices & {
   id: string;
   email: string;
   token: string;
-  lang: Lang;
-  place: string | null;
   confirmed: boolean;
 };
 
 export async function subscribe(
   email: string,
-  lang: Lang,
-  place: string | null,
+  { lang, place, skipped }: Choices,
   visitor: string,
 ): Promise<"sent" | "busy" | "failed"> {
   if (!allowVisitor(visitor) || !allowAddress(email) || !allowAll("all")) {
@@ -31,11 +35,13 @@ export async function subscribe(
   }
   await deleteUnconfirmed();
   const [{ token, confirmed }] = await sql<Subscriber[]>`
-    INSERT INTO subscribers (email, token, lang, place)
-    VALUES (${email}, ${randomBytes(24).toString("base64url")}, ${lang}, ${place})
+    INSERT INTO subscribers (email, token, lang, place, skipped_categories)
+    VALUES (${email}, ${randomBytes(24).toString("base64url")}, ${lang}, ${place}, ${skipped})
     ON CONFLICT (email) DO UPDATE SET
       lang = CASE WHEN subscribers.confirmed THEN subscribers.lang ELSE excluded.lang END,
-      place = CASE WHEN subscribers.confirmed THEN subscribers.place ELSE excluded.place END
+      place = CASE WHEN subscribers.confirmed THEN subscribers.place ELSE excluded.place END,
+      skipped_categories = CASE WHEN subscribers.confirmed
+        THEN subscribers.skipped_categories ELSE excluded.skipped_categories END
     RETURNING token, confirmed
   `;
   try {
@@ -52,7 +58,8 @@ export async function subscribe(
 
 export async function findSubscriber(token: string) {
   const [subscriber] = await sql<Subscriber[]>`
-    SELECT id, email, token, lang, place, confirmed
+    SELECT id, email, token, lang, place, confirmed,
+      skipped_categories AS skipped
     FROM subscribers WHERE token = ${token}
   `;
   return subscriber ?? null;
@@ -64,11 +71,11 @@ export async function confirmSubscriber(token: string) {
 
 export async function updateSubscriber(
   token: string,
-  lang: Lang,
-  place: string | null,
+  { lang, place, skipped }: Choices,
 ) {
   await sql`
-    UPDATE subscribers SET lang = ${lang}, place = ${place}
+    UPDATE subscribers SET lang = ${lang}, place = ${place},
+      skipped_categories = ${skipped}
     WHERE token = ${token}
   `;
 }
@@ -86,7 +93,8 @@ export async function deleteUnconfirmed() {
 
 export async function findUnsent(weekend: string) {
   return sql<Subscriber[]>`
-    SELECT id, email, token, lang, place, confirmed FROM subscribers
+    SELECT id, email, token, lang, place, confirmed,
+      skipped_categories AS skipped FROM subscribers
     WHERE confirmed AND sent_for IS DISTINCT FROM ${weekend}::date
     ORDER BY id
   `;

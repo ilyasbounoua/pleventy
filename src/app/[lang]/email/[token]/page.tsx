@@ -4,6 +4,7 @@ import { findPlaces } from "@/lib/events";
 import { isLang, localPath, messages } from "@/lib/i18n";
 import { findSubscriber } from "@/lib/subscribers";
 import { confirmEmail, leaveEmail, saveEmail } from "../../../actions";
+import { CategoryChoice } from "../../../category-choice";
 import { Footer } from "../../../footer";
 import { Header } from "../../../header";
 import { PlaceSelect } from "../../../place-select";
@@ -20,7 +21,7 @@ export default async function ManageEmail({
   const { lang, token } = await params;
   if (!isLang(lang)) notFound();
   const t = messages[lang];
-  const { saved } = await searchParams;
+  const { saved, error } = await searchParams;
   const subscriber = await findSubscriber(token);
   const hidden = (
     <>
@@ -62,6 +63,12 @@ export default async function ManageEmail({
                 places={await findPlaces()}
                 value={subscriber.place}
               />
+              <CategoryChoice lang={lang} skipped={subscriber.skipped} />
+              {error && (
+                <p className="error" role="alert">
+                  {t.mail.errors.categories}
+                </p>
+              )}
               <button type="submit" className="primary">
                 {t.mail.save}
               </button>

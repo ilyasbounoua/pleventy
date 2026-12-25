@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS subscribers (
   token text NOT NULL UNIQUE,
   lang text NOT NULL CHECK (lang IN ('fr', 'en')),
   place text,
+  skipped_categories text[] NOT NULL DEFAULT '{}',
   confirmed boolean NOT NULL DEFAULT false,
   sent_for date,
   created_at timestamptz NOT NULL DEFAULT now()
