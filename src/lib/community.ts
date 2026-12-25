@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "./db.ts";
 import type { Coordinates } from "./geocode.ts";
+import type { Candidate, Verdict } from "./reviewer.ts";
 import type { Submission } from "./submission.ts";
 
 const MAX_PER_HOUR = 60;
@@ -109,12 +110,38 @@ export async function listToReview() {
     SELECT
       e.source_id AS id, e.status, e.reports, e.url, e.title, e.summary,
       e.categories, e.venue, e.address, e.price_type, e.price_min, e.price_max,
-      e.age_min, e.age_max,
+      e.age_min, e.age_max, e.review_reason,
       to_char(s.starts_at AT TIME ZONE ${TIMEZONE}, 'YYYY-MM-DD HH24:MI') AS start
     FROM events e JOIN sessions s ON s.event_id = e.id
     WHERE e.source = 'community'
       AND (e.status = 'pending' OR (e.status = 'approved' AND e.reports > 0))
     ORDER BY e.created_at
+  `;
+}
+
+export async function listUnjudged() {
+  return sql<(Candidate & { id: string; url: string })[]>`
+    SELECT
+      e.source_id AS id, e.url, e.title, e.summary, e.venue, e.address,
+      to_char(s.starts_at AT TIME ZONE ${TIMEZONE}, 'YYYY-MM-DD HH24:MI') AS start
+    FROM events e JOIN sessions s ON s.event_id = e.id
+    WHERE e.source = 'community' AND e.status = 'pending' AND e.review_reason IS NULL
+    ORDER BY e.created_at
+  `;
+}
+
+export async function saveVerdict(id: string, verdict: Verdict) {
+  const status = verdict.status === "unsure" ? "pending" : verdict.status;
+  const reason = {
+    approved: "auto",
+    rejected: verdict.status === "rejected" ? verdict.reason : null,
+    unsure: verdict.status === "unsure" ? verdict.why : null,
+  }[verdict.status];
+  await sql`
+    UPDATE events
+    SET status = ${status}, review_reason = ${reason}, checked_at = now()
+    WHERE source = 'community' AND source_id = ${id}
+      AND status = 'pending' AND review_reason IS NULL
   `;
 }
 

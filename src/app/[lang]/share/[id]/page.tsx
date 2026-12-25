@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { findSubmission } from "@/lib/community";
 import { isLang, messages } from "@/lib/i18n";
+import { REJECTIONS } from "@/lib/reviewer";
 import { Footer } from "../../../footer";
 import { Header } from "../../../header";
 
@@ -11,6 +12,8 @@ export default async function Submission({
   const submission = isLang(lang) ? await findSubmission(id) : undefined;
   if (!isLang(lang) || !submission) notFound();
   const t = messages[lang];
+  const { reason } = submission;
+  const rejection = REJECTIONS.find((name) => name === reason);
   return (
     <>
       <div className="hero small">
@@ -19,7 +22,9 @@ export default async function Submission({
       </div>
       <main className="narrow">
         <p>{submission.title}</p>
-        {submission.status === "rejected" && <p>{submission.reason}</p>}
+        {submission.status === "rejected" && (
+          <p>{rejection ? t.rejections[rejection] : reason}</p>
+        )}
         <p>{t.statusHelp}</p>
       </main>
       <Footer lang={lang} />
