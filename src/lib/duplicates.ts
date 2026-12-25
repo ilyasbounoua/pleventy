@@ -35,7 +35,7 @@ export async function markDuplicates() {
         regexp_replace(e.title, ${VENUE_IN_TITLE}, '', 'i') AS title,
         coalesce(array_position(${PREFERRED_SOURCES}::text[], e.source), 9) * 2
           + (e.price_type = 'unknown')::int AS rank,
-        coalesce(similarity(e.title, e.venue) > 0.6, false) AS is_venue,
+        coalesce(similarity(e.title, e.venue) > 0.85, false) AS is_venue,
         size.days, size.first_day, size.last_day
       FROM events e
       JOIN (
