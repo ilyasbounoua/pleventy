@@ -1,16 +1,17 @@
 import { sql } from "./db.ts";
 import type { Lang } from "./i18n.ts";
 import { createLimiter } from "./limit.ts";
-import { parsePlaceRequest, pickCity } from "./places.ts";
+import { type City, parsePlaceRequest, pickCity } from "./places.ts";
 
 const HOUR_MS = 3_600_000;
 
-const allowLookup = createLimiter(300, HOUR_MS);
-const allowVisitor = createLimiter(10, HOUR_MS);
+const allowLookup = createLimiter(2000, HOUR_MS);
+const allowCheck = createLimiter(100, HOUR_MS);
+const allowRequest = createLimiter(10, HOUR_MS);
 const allowRepeat = createLimiter(1, 24 * HOUR_MS);
 
-export type PlaceRequest =
-  | { result: "saved"; name: string }
+export type PlaceAnswer =
+  | { result: "found"; name: string }
   | { result: "unknown" | "busy" };
 
 async function findCity(name: string, language: Lang) {
@@ -22,27 +23,36 @@ async function findCity(name: string, language: Lang) {
   return pickCity((await response.json()).results, name);
 }
 
-export async function savePlaceRequest(
+async function lookUp(value: string, lang: Lang) {
+  const search = parsePlaceRequest(value);
+  if (!search) return null;
+  if (!allowLookup("all")) return undefined;
+  return findCity(search, lang).catch(() => undefined);
+}
+
+function describe(city: City | null | undefined): PlaceAnswer {
+  if (!city) return { result: city === null ? "unknown" : "busy" };
+  return { result: "found", name: `${city.name}, ${city.country}` };
+}
+
+export async function checkCity(value: string, lang: Lang, visitor: string) {
+  return describe(allowCheck(visitor) ? await lookUp(value, lang) : undefined);
+}
+
+export async function saveCityRequest(
   value: string,
   lang: Lang,
   visitor: string,
-): Promise<PlaceRequest> {
-  const search = parsePlaceRequest(value);
-  if (!search) return { result: "unknown" };
-  if (!allowVisitor(visitor) || !allowLookup("all")) return { result: "busy" };
-
-  const city = await findCity(search, lang).catch(() => undefined);
-  if (city === undefined) return { result: "busy" };
-  if (city === null) return { result: "unknown" };
-
-  if (allowRepeat(`${visitor} ${city.id}`)) {
+) {
+  const city = allowRequest(visitor) ? await lookUp(value, lang) : undefined;
+  if (city && allowRepeat(`${visitor} ${city.id}`)) {
     await sql`
       INSERT INTO place_requests (id, name, country)
       VALUES (${city.id}, ${city.name}, ${city.country})
       ON CONFLICT (id) DO UPDATE SET requests = place_requests.requests + 1
     `;
   }
-  return { result: "saved", name: `${city.name}, ${city.country}` };
+  return describe(city);
 }
 
 export async function listPlaceRequests() {

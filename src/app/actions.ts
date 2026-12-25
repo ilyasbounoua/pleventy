@@ -7,7 +7,7 @@ import { TIMEZONE } from "@/lib/events";
 import { type Draft, EMPTY_DRAFT, extractDraft } from "@/lib/extract";
 import { geocode } from "@/lib/geocode";
 import { isLang, localPath } from "@/lib/i18n";
-import { savePlaceRequest } from "@/lib/place-requests";
+import { checkCity, saveCityRequest } from "@/lib/place-requests";
 import { fetchPage, parsePublicUrl } from "@/lib/safe-fetch";
 import { type DraftError, parseSubmission } from "@/lib/submission";
 
@@ -89,9 +89,23 @@ export async function report(id: string) {
   if (/^\d{1,18}$/.test(id)) await reportEvent(id);
 }
 
-export async function requestPlace(value: string, lang: string) {
-  if (typeof value !== "string") return { result: "unknown" as const };
+async function readVisitor() {
   const forwarded = (await headers()).get("x-forwarded-for");
-  const visitor = forwarded?.split(",").at(-1)?.trim() ?? "";
-  return savePlaceRequest(value, isLang(lang) ? lang : "fr", visitor);
+  return forwarded?.split(",").at(-1)?.trim() ?? "";
+}
+
+export async function checkPlace(value: string, lang: string) {
+  return checkCity(
+    String(value),
+    isLang(lang) ? lang : "fr",
+    await readVisitor(),
+  );
+}
+
+export async function requestPlace(value: string, lang: string) {
+  return saveCityRequest(
+    String(value),
+    isLang(lang) ? lang : "fr",
+    await readVisitor(),
+  );
 }

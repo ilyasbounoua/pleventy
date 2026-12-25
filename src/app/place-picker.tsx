@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { Place } from "@/lib/events";
 import { type Lang, messages } from "@/lib/i18n";
 import { parsePlaceRequest, searchPlaces } from "@/lib/places";
-import { requestPlace } from "./actions";
+import { checkPlace, requestPlace } from "./actions";
 import { Dropdown } from "./dropdown";
+
+const CHECK_DELAY_MS = 500;
+
+type Answer = { text: string; canRequest: boolean };
 
 export function PlacePicker({
   lang,
@@ -20,7 +24,7 @@ export function PlacePicker({
 }) {
   const t = messages[lang];
   const [search, setSearch] = useState("");
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState<Answer | null>(null);
   const [pending, startTransition] = useTransition();
   const found = search.trim() ? searchPlaces(options, search) : options;
   const current = options.find((option) => option.value === value);
@@ -37,12 +41,41 @@ export function PlacePicker({
     onSelect(chosen);
   }
 
+  useEffect(() => {
+    if (!missing) return;
+    let current = true;
+    const timer = setTimeout(async () => {
+      const reply = await checkPlace(missing, lang).catch(() => null);
+      if (!current) return;
+      const t = messages[lang];
+      setAnswer(
+        reply?.result === "found"
+          ? { text: t.placeMissing(reply.name), canRequest: true }
+          : {
+              text:
+                reply?.result === "unknown"
+                  ? t.placeUnknown(missing)
+                  : t.placeFailed,
+              canRequest: false,
+            },
+      );
+    }, CHECK_DELAY_MS);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  }, [missing, lang]);
+
   function request(name: string) {
     startTransition(async () => {
       const reply = await requestPlace(name, lang).catch(() => null);
-      if (reply?.result === "saved") setAnswer(t.placeRequested(reply.name));
-      else if (reply?.result === "unknown") setAnswer(t.placeUnknown(name));
-      else setAnswer(t.placeFailed);
+      setAnswer({
+        text:
+          reply?.result === "found"
+            ? t.placeRequested(reply.name)
+            : t.placeFailed,
+        canRequest: false,
+      });
     });
   }
 
@@ -63,7 +96,7 @@ export function PlacePicker({
         onChange={(event) => {
           event.stopPropagation();
           setSearch(event.target.value);
-          setAnswer("");
+          setAnswer(null);
         }}
         onKeyDown={(event) => {
           if (event.key !== "Enter") return;
@@ -87,8 +120,8 @@ export function PlacePicker({
       </div>
       <div className="missing" aria-live="polite">
         {found.length === 0 && !missing && <p>{t.noPlace}</p>}
-        {missing && <p>{answer || t.placeMissing(missing)}</p>}
-        {missing && !answer && (
+        {missing && <p>{answer?.text ?? t.checking}</p>}
+        {missing && answer?.canRequest && (
           <button
             type="button"
             disabled={pending}
