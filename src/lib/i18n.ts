@@ -2,6 +2,11 @@ export const LANGS = ["fr", "en"] as const;
 
 export type Lang = (typeof LANGS)[number];
 
+export const LANG_NAMES: Record<Lang, string> = {
+  fr: "Français",
+  en: "English",
+};
+
 export function isLang(value: string): value is Lang {
   return LANGS.includes(value as Lang);
 }
@@ -17,7 +22,7 @@ const fr = {
   metaDescription:
     "Les événements à Paris ces prochains jours, filtrés par date, prix, âge et lieu.",
   tagline: "Que faire à Paris ces prochains jours ?",
-  otherLang: "English",
+  chooseLang: "Choisir la langue",
   toggleTheme: "Changer de thème",
   place: "Lieu",
   everywhere: "Partout",
@@ -91,6 +96,9 @@ const fr = {
     rejected: "Refusé",
   },
   statusHelp: "Gardez l'adresse de cette page pour suivre la décision.",
+  map: "Carte des événements",
+  license: "Pleventy, open source (AGPL-3.0)",
+  data: "Données : Ville de Paris",
   pages: "Pages",
   previous: "Précédent",
   next: "Suivant",
@@ -104,7 +112,7 @@ const en: typeof fr = {
   metaDescription:
     "Events in Paris over the coming days, filtered by date, price, age and place.",
   tagline: "What's on in Paris over the coming days?",
-  otherLang: "Français",
+  chooseLang: "Choose a language",
   toggleTheme: "Switch theme",
   place: "Place",
   everywhere: "Everywhere",
@@ -176,6 +184,9 @@ const en: typeof fr = {
     rejected: "Rejected",
   },
   statusHelp: "Keep this page's address to follow the decision.",
+  map: "Map of events",
+  license: "Pleventy, open source (AGPL-3.0)",
+  data: "Data: Ville de Paris",
   pages: "Pages",
   previous: "Previous",
   next: "Next",

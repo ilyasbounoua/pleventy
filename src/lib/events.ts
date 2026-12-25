@@ -20,6 +20,7 @@ export type EventRow = {
   ageMin: number | null;
   ageMax: number | null;
   audienceText: string | null;
+  tags: string[];
   checkedAt: Date;
   nextSession: Date | null;
   isOneOff: boolean;
@@ -27,36 +28,16 @@ export type EventRow = {
   total: number;
 };
 
-export async function findEvents(filters: Filters): Promise<EventRow[]> {
-  const {
-    from,
-    to,
-    priceMin,
-    priceMax,
-    age,
-    kind,
-    place,
-    lat,
-    lon,
-    radius,
-    page,
-  } = filters;
-  const here =
-    lat === null || lon === null
-      ? null
-      : sql`ST_MakePoint(${lon}, ${lat})::geography`;
+function position({ lat, lon }: Filters) {
+  return lat === null || lon === null
+    ? null
+    : sql`ST_MakePoint(${lon}, ${lat})::geography`;
+}
 
-  return sql<EventRow[]>`
-    SELECT
-      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address,
-      e.start_date::text AS "startDate", e.end_date::text AS "endDate",
-      e.price_type AS "priceType", e.price_min::float8 AS "priceMin",
-      e.price_max::float8 AS "priceMax", e.audience_text AS "audienceText",
-      e.age_min AS "ageMin", e.age_max AS "ageMax",
-      e.checked_at AS "checkedAt", s.starts_at AS "nextSession",
-      e.is_one_off AS "isOneOff",
-      ${here ? sql`ST_Distance(e.location, ${here})` : sql`NULL::float8`} AS distance,
-      count(*) OVER ()::int AS total
+function matching(filters: Filters) {
+  const { from, to, priceMin, priceMax, age, kind, place, radius } = filters;
+  const here = position(filters);
+  return sql`
     FROM events e
     LEFT JOIN LATERAL (
       SELECT starts_at FROM sessions
@@ -78,8 +59,51 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
       ${age === null ? sql`` : sql`AND coalesce(e.age_min, 0) <= ${age} AND coalesce(e.age_max, 999) >= ${age}`}
       ${kind === null ? sql`` : sql`AND e.is_one_off = ${kind === "one-off"}`}
       ${here ? sql`AND ST_DWithin(e.location, ${here}, ${radius * 1000})` : sql``}
+  `;
+}
+
+export async function findEvents(filters: Filters): Promise<EventRow[]> {
+  const here = position(filters);
+  return sql<EventRow[]>`
+    SELECT
+      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.tags,
+      e.start_date::text AS "startDate", e.end_date::text AS "endDate",
+      e.price_type AS "priceType", e.price_min::float8 AS "priceMin",
+      e.price_max::float8 AS "priceMax", e.audience_text AS "audienceText",
+      e.age_min AS "ageMin", e.age_max AS "ageMax",
+      e.checked_at AS "checkedAt", s.starts_at AS "nextSession",
+      e.is_one_off AS "isOneOff",
+      ${here ? sql`ST_Distance(e.location, ${here})` : sql`NULL::float8`} AS distance,
+      count(*) OVER ()::int AS total
+    ${matching(filters)}
     ORDER BY e.is_one_off DESC, s.starts_at NULLS LAST, e.end_date, e.id
-    LIMIT ${PAGE_SIZE} OFFSET ${(page - 1) * PAGE_SIZE}
+    LIMIT ${PAGE_SIZE} OFFSET ${(filters.page - 1) * PAGE_SIZE}
+  `;
+}
+
+export type PointRow = Pick<
+  EventRow,
+  | "url"
+  | "title"
+  | "startDate"
+  | "endDate"
+  | "nextSession"
+  | "isOneOff"
+  | "priceType"
+  | "priceMin"
+  | "priceMax"
+> & { lon: number; lat: number };
+
+export async function findPoints(filters: Filters): Promise<PointRow[]> {
+  return sql<PointRow[]>`
+    SELECT
+      e.url, e.title, e.start_date::text AS "startDate",
+      e.end_date::text AS "endDate", s.starts_at AS "nextSession",
+      e.is_one_off AS "isOneOff", e.price_type AS "priceType",
+      e.price_min::float8 AS "priceMin", e.price_max::float8 AS "priceMax",
+      ST_X(e.location::geometry) AS lon, ST_Y(e.location::geometry) AS lat
+    ${matching(filters)} AND e.location IS NOT NULL
+    LIMIT 5000
   `;
 }
 

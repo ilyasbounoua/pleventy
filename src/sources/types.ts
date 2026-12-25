@@ -26,6 +26,7 @@ export type SourceEvent = {
   ageMin: number | null;
   ageMax: number | null;
   audienceText: string | null;
+  tags: string[];
 };
 
 export type Source = {

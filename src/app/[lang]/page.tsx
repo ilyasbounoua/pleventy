@@ -1,12 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { findEvents, findPlaces, TIMEZONE } from "@/lib/events";
-import { PAGE_SIZE, parseFilters } from "@/lib/filters";
-import { createFormatter } from "@/lib/format";
+import { currentDay, PAGE_SIZE, parseFilters } from "@/lib/filters";
 import { isLang, localPath, messages } from "@/lib/i18n";
+import { EventCard } from "../event-card";
+import { EventMap } from "../event-map";
 import { FilterBar } from "../filter-bar";
+import { Footer } from "../footer";
 import { Header } from "../header";
 import { Pagination } from "../pagination";
-import { ReportButton } from "../report-button";
 
 export default async function Home({
   params,
@@ -15,10 +16,7 @@ export default async function Home({
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const t = messages[lang];
-  const format = createFormatter(lang);
-  const today = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: TIMEZONE,
-  }).format(new Date());
+  const today = currentDay(TIMEZONE);
   const filters = parseFilters(await searchParams, today);
   const [events, places] = await Promise.all([
     findEvents(filters),
@@ -40,55 +38,35 @@ export default async function Home({
 
   const total = events[0]?.total ?? 0;
 
+  const current = search(page);
+
   return (
     <>
-      <Header lang={lang} search={search(page)} />
-      <main>
+      <div className="hero">
+        <Header lang={lang} search={current} />
         <h1>{t.tagline}</h1>
+      </div>
+      <main>
         <FilterBar
           lang={lang}
           filters={filters}
           places={places}
           today={today}
         />
-        <p>{total === 0 ? t.noEvents : t.events(total)}</p>
-        <ul>
-          {events.map((event) => (
-            <li key={event.id}>
-              <p className="date">{format.date(event)}</p>
-              <h2 lang="fr">
-                <a href={event.url} target="_blank" rel="noreferrer">
-                  {event.title}
-                </a>
-              </h2>
-              {event.summary && <p lang="fr">{event.summary}</p>}
-              <p className="details">
-                {[
-                  format.price(event),
-                  format.age(event),
-                  event.venue ?? event.address,
-                  event.distance !== null && format.distance(event.distance),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
-              {event.source === "community" ? (
-                <p className="checked">
-                  {t.communitySource(format.day(event.checkedAt))}{" "}
-                  <ReportButton
-                    id={event.id}
-                    label={t.report}
-                    done={t.reported}
-                  />
-                </p>
-              ) : (
-                <p className="checked">
-                  {t.source(format.day(event.checkedAt))}
-                </p>
-              )}
-            </li>
-          ))}
-        </ul>
+        <output className="count">
+          {total === 0 ? t.noEvents : t.events(total)}
+        </output>
+        <div className="results">
+          <EventMap
+            label={t.map}
+            search={`?${new URLSearchParams([...query, ["lang", lang]])}`}
+          />
+          <ul>
+            {events.map((event) => (
+              <EventCard key={event.id} lang={lang} event={event} />
+            ))}
+          </ul>
+        </div>
         <Pagination
           lang={lang}
           page={page}
@@ -96,6 +74,7 @@ export default async function Home({
           query={query}
         />
       </main>
+      <Footer lang={lang} />
     </>
   );
 }

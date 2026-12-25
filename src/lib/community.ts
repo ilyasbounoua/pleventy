@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "./db.ts";
+import type { Coordinates } from "./geocode.ts";
 import type { Submission } from "./submission.ts";
 
 const MAX_PER_HOUR = 60;
@@ -14,6 +15,7 @@ export type SavedSubmission =
 export async function saveSubmission(
   url: string,
   event: Submission,
+  coordinates: Coordinates | null,
 ): Promise<SavedSubmission> {
   return sql.begin(async (tx): Promise<SavedSubmission> => {
     await tx`SELECT pg_advisory_xact_lock(hashtext('community'))`;
@@ -53,11 +55,12 @@ export async function saveSubmission(
     const [row] = await tx<{ id: string }[]>`
       INSERT INTO events (
         source, source_id, url, title, summary, venue, address, city,
-        postal_code, start_date, end_date, has_sessions, is_one_off,
+        postal_code, location, start_date, end_date, has_sessions, is_one_off,
         price_type, price_min, price_max, age_min, age_max
       ) VALUES (
         'community', ${id}, ${url}, ${event.title}, ${event.summary},
         ${event.venue}, ${event.address}, ${event.city}, ${event.postalCode},
+        ${coordinates && tx`ST_MakePoint(${coordinates[0]}, ${coordinates[1]})::geography`},
         ${event.start}::timestamp::date,
         ${event.end ?? event.start}::timestamp::date, true, true,
         ${event.priceType}, ${event.priceMin}, ${event.priceMax},

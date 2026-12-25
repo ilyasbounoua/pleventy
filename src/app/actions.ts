@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { reportEvent, saveSubmission } from "@/lib/community";
 import { TIMEZONE } from "@/lib/events";
 import { type Draft, EMPTY_DRAFT, extractDraft } from "@/lib/extract";
+import { geocode } from "@/lib/geocode";
 import { isLang, localPath } from "@/lib/i18n";
 import { fetchPage, parsePublicUrl } from "@/lib/safe-fetch";
 import { type DraftError, parseSubmission } from "@/lib/submission";
@@ -72,7 +73,9 @@ export async function shareEvent(
   if (page === "busy") return { url, draft, errors: ["busy"] };
   if (page.html === null) return { url, draft, errors: ["link"] };
 
-  const saved = await saveSubmission(url, parsed.value);
+  const { address, postalCode, city } = parsed.value;
+  const coordinates = await geocode(address, postalCode, city);
+  const saved = await saveSubmission(url, parsed.value, coordinates);
   if (saved.result === "busy") return { url, draft, errors: ["busy"] };
   if (saved.result === "duplicate") {
     return { url, draft, errors: [], duplicate: saved };

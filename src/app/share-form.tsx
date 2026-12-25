@@ -114,7 +114,7 @@ export function ShareForm({ lang }: { lang: Lang }) {
           </p>
         )}
       </div>
-      <button type="submit" disabled={pending}>
+      <button type="submit" className="primary" disabled={pending}>
         {pending ? t.working : draft ? t.submit : t.prefill}
       </button>
     </form>

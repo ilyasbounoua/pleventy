@@ -1,5 +1,9 @@
 export const PAGE_SIZE = 20;
 
+export function currentDay(timeZone: string) {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
+}
+
 export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type Kind = "one-off" | "ongoing";

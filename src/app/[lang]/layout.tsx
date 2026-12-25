@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Gabarito } from "next/font/google";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { isLang, messages } from "@/lib/i18n";
 import "../globals.css";
+
+const font = Gabarito({ subsets: ["latin", "latin-ext"] });
 
 export async function generateMetadata({
   params,
@@ -10,7 +13,7 @@ export async function generateMetadata({
   const { lang } = await params;
   if (!isLang(lang)) return {};
   const { metaTitle: title, metaDescription: description } = messages[lang];
-  return { title, description };
+  return { title, description, icons: "/macaw.svg" };
 }
 
 export default async function RootLayout({
@@ -25,7 +28,7 @@ export default async function RootLayout({
       lang={lang}
       data-theme={theme === "dark" || theme === "light" ? theme : undefined}
     >
-      <body>{children}</body>
+      <body className={font.className}>{children}</body>
     </html>
   );
 }

@@ -120,6 +120,7 @@ export function FilterBar({
 
   return (
     <form
+      className="filters"
       ref={form}
       aria-busy={pending}
       onChange={handleChange}
@@ -209,7 +210,7 @@ export function FilterBar({
         />
       </label>
       <details open={showMore}>
-        <summary>{t.moreFilters}</summary>
+        <summary className="button">{t.moreFilters}</summary>
         <fieldset>
           <legend>{t.kind}</legend>
           {[

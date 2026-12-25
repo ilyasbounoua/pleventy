@@ -1,4 +1,4 @@
-import { type EventRow, TIMEZONE } from "./events";
+import { type EventRow, type PointRow, TIMEZONE } from "./events";
 import { type Lang, messages } from "./i18n";
 
 export function createFormatter(lang: Lang) {
@@ -35,7 +35,11 @@ export function createFormatter(lang: Lang) {
 
     distance: (metres: number) => `${kilometres.format(metres / 1000)} km`,
 
-    price({ priceType, priceMin, priceMax }: EventRow) {
+    price({
+      priceType,
+      priceMin,
+      priceMax,
+    }: Pick<PointRow, "priceType" | "priceMin" | "priceMax">) {
       if (priceType === "free") return t.free;
       if (priceType === "conditional") return t.conditional;
       if (priceMin === null || priceMax === null) {
@@ -54,7 +58,12 @@ export function createFormatter(lang: Lang) {
       return audienceText ?? t.ageUnknown;
     },
 
-    date({ nextSession, isOneOff, startDate, endDate }: EventRow) {
+    date({
+      nextSession,
+      isOneOff,
+      startDate,
+      endDate,
+    }: Pick<PointRow, "nextSession" | "isOneOff" | "startDate" | "endDate">) {
       const [start, end] = [startDate, endDate].map((date) =>
         day.format(new Date(`${date}T12:00:00Z`)),
       );

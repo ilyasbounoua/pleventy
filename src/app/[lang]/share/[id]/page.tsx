@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { findSubmission } from "@/lib/community";
 import { isLang, messages } from "@/lib/i18n";
+import { Footer } from "../../../footer";
 import { Header } from "../../../header";
 
 export default async function Submission({
@@ -12,13 +13,16 @@ export default async function Submission({
   const t = messages[lang];
   return (
     <>
-      <Header lang={lang} path={`/share/${id}`} />
-      <main>
+      <div className="hero small">
+        <Header lang={lang} path={`/share/${id}`} />
         <h1>{t.status[submission.status]}</h1>
+      </div>
+      <main className="narrow">
         <p>{submission.title}</p>
         {submission.status === "rejected" && <p>{submission.reason}</p>}
         <p>{t.statusHelp}</p>
       </main>
+      <Footer lang={lang} />
     </>
   );
 }

@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "entities": "^9.0.0",
+    "maplibre-gl": "^6.23.1",
     "next": "16.5.3",
     "postgres": "^4.3.0",
     "react": "19.3.1",

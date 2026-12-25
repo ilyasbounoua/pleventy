@@ -32,6 +32,7 @@ type ParisRecord = {
   price_type: string | null;
   price_detail: string | null;
   audience: string | null;
+  qfap_tags: string | null;
 };
 
 function toEvent(record: ParisRecord): SourceEvent {
@@ -64,6 +65,10 @@ function toEvent(record: ParisRecord): SourceEvent {
     ageMin: age.min,
     ageMax: age.max,
     audienceText: record.audience,
+    tags: (record.qfap_tags ?? "")
+      .split(";")
+      .map((tag) => tag.trim())
+      .filter(Boolean),
   };
 }
 
