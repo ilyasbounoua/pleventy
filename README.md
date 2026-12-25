@@ -56,7 +56,7 @@ Shared events stay hidden until AI models approve them. Locally, run `ollama pul
 
 ### Adding a source
 
-1. Create a file in `src/sources/` that exports a `Source`, described in [`types.ts`](src/sources/types.ts). [`paris.ts`](src/sources/paris.ts) is a good example.
+1. Copy [`example.ts`](src/sources/example.ts) and [its test](src/sources/example.test.ts) in `src/sources/`, then adapt them to your source.
 2. Add it to the list in [`src/lib/import-events.ts`](src/lib/import-events.ts).
 3. Add its name, link and licence to [`catalog.ts`](src/sources/catalog.ts), so it is credited on the site.
 
