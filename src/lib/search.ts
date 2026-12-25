@@ -1,6 +1,6 @@
 import type { Category } from "./categories.ts";
 import type { Place } from "./events.ts";
-import { addDays } from "./filters.ts";
+import { addDays, DEFAULT_DAYS } from "./filters.ts";
 import { simplify } from "./places.ts";
 
 const SEARCH_DAYS = 365;
@@ -197,11 +197,33 @@ export function parseSearch(
     .split(" ")
     .filter((word) => word && !STOP_WORDS.has(word))
     .join(" ");
-  return {
-    ...search,
-    from: range?.from ?? today,
-    to: range?.to ?? addDays(today, SEARCH_DAYS),
-  };
+  return range ? { ...search, ...range } : search;
+}
+
+export function mergeSearch(
+  current: Record<string, string>,
+  { categories, from, to, ...found }: Search,
+  today: string,
+): Record<string, string> {
+  const merged: Record<string, string> = { ...current };
+  if (from && to) {
+    Object.assign(merged, { from, to });
+  } else if (
+    found.q &&
+    current.from === today &&
+    current.to === addDays(today, DEFAULT_DAYS)
+  ) {
+    merged.to = addDays(today, SEARCH_DAYS);
+  }
+  if (found.place) {
+    for (const key of ["lat", "lon", "radius"]) delete merged[key];
+  }
+  if (categories.length > 0) merged.categories = categories.join(",");
+  for (const [key, value] of Object.entries(found)) {
+    if (value !== undefined) merged[key] = String(value);
+  }
+  if (!merged.q) delete merged.q;
+  return merged;
 }
 
 export function searchWords(q: string) {

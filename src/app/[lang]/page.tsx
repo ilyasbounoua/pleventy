@@ -43,6 +43,11 @@ export default async function Home({
   const everywhere = new URLSearchParams(
     query.filter(([key]) => !["place", "lat", "lon", "radius"].includes(key)),
   );
+  const defaults = parseFilters({}, today);
+  const isFiltered = Object.entries(criteria).some(
+    ([key, value]) =>
+      String(value) !== String(defaults[key as keyof typeof defaults]),
+  );
   const located = filters.place !== null || filters.lat !== null;
 
   return (
@@ -54,16 +59,7 @@ export default async function Home({
         <SearchBox
           lang={lang}
           q={filters.q}
-          location={Object.fromEntries(
-            query.filter(([key]) =>
-              [
-                "place",
-                "lat",
-                "lon",
-                ...(filters.lat ? ["radius"] : []),
-              ].includes(key),
-            ),
-          )}
+          current={Object.fromEntries(query)}
           places={places}
           today={today}
         />
@@ -75,9 +71,16 @@ export default async function Home({
           places={places}
           today={today}
         />
-        <output className="count">
-          {total === 0 ? t.noEvents : t.events(total)}
-        </output>
+        <div className="summary">
+          <output className="count">
+            {total === 0 ? t.noEvents : t.events(total)}
+          </output>
+          {isFiltered && (
+            <a className="button" href={localPath(lang)}>
+              {t.clearFilters}
+            </a>
+          )}
+        </div>
         {total === 0 && located && (
           <a className="button" href={`${localPath(lang)}?${everywhere}`}>
             {t.searchEverywhere}

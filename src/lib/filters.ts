@@ -1,6 +1,7 @@
 import { type Category, isCategory } from "./categories.ts";
 
 export const PAGE_SIZE = 20;
+export const DEFAULT_DAYS = 6;
 
 export function currentDay(timeZone: string) {
   return new Intl.DateTimeFormat("sv-SE", { timeZone }).format(new Date());
@@ -60,7 +61,7 @@ export function parseFilters(params: SearchParams, today: string): Filters {
   return {
     q: typeof params.q === "string" ? params.q.trim().slice(0, 100) : "",
     from,
-    to: to && to >= from ? to : addDays(from, 6),
+    to: to && to >= from ? to : addDays(from, DEFAULT_DAYS),
     priceMin: readNumber(params.priceMin, 0, 100_000),
     priceMax: readNumber(params.priceMax, 0, 100_000),
     age: age === null ? null : Math.floor(age),
