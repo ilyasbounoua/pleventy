@@ -29,12 +29,12 @@ No ads, no account.
 - Repeats between sources hidden
 - Source and last check date on every event
 - Event sharing: paste a link, and it is published after review
+- Friday email with free events for the weekend, by place
 - Requests for cities not covered yet
 - French and English, light and dark themes
 
 ### Planned
 
-- Friday email with the free events of the weekend
 - More sources and more cities
 
 ## Development
@@ -54,6 +54,7 @@ The site opens on <http://localhost:3000>.
 | Command | Use |
 |---|---|
 | `npm run import` | Fetch events from all sources, to run daily |
+| `npm run email` | Send the weekend email, to run every Friday |
 | `npm run review` | List shared events waiting for review |
 | `npm test` | Tests |
 | `npm run lint` | Linter |
@@ -77,6 +78,18 @@ When the model is unsure, the event waits for a person:
 | `npm run review -- places` | List the cities visitors asked for |
 
 `REVIEW_MODEL` and `OLLAMA_URL` in `.env` change the model and its address.
+
+### Sending emails
+
+Without `SMTP_URL`, emails are written to `.mail/` instead of being sent. To send them for real, set these in `.env`:
+
+| Variable | Use |
+|---|---|
+| `SITE_URL` | Public address of the site, used in links |
+| `MAIL_FROM` | Sender name and address |
+| `SMTP_URL` | Mail server, such as `smtps://user:password@host` |
+
+Each subscriber gets at most one email per weekend, even if the command runs twice.
 
 ### Adding a source
 

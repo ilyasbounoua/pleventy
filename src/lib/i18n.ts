@@ -169,6 +169,47 @@ const fr = {
     addresses: "Position des événements partagés",
     cities: "Vérification des villes demandées, via Open-Meteo",
   },
+  mail: {
+    title: "Le week-end gratuit, par email",
+    intro:
+      "Chaque vendredi, des sorties gratuites pour le week-end. Rien d'autre.",
+    action: "Recevoir l'email",
+    address: "Votre adresse email",
+    subscribe: "S'inscrire",
+    privacy:
+      "Nous gardons seulement votre adresse, votre langue et votre lieu. Tout est supprimé quand vous vous désinscrivez.",
+    sent: "Regardez vos emails : un lien vous attend pour confirmer.",
+    errors: {
+      email: "Vérifiez l'adresse email.",
+      place: "Choisissez un lieu de la liste.",
+      busy: "Trop de demandes en ce moment. Réessayez plus tard.",
+      failed: "L'email n'a pas pu partir. Réessayez plus tard.",
+    },
+    confirmHelp: (email: string) =>
+      `Recevoir les sorties gratuites chaque vendredi à ${email} ?`,
+    confirm: "Confirmer",
+    active: (email: string) => `L'email du vendredi arrive à ${email}.`,
+    save: "Enregistrer",
+    saved: "C'est enregistré.",
+    unsubscribe: "Se désinscrire",
+    unsubscribed: "Désinscription faite. Votre adresse est supprimée.",
+    expired: "Ce lien ne fonctionne plus.",
+    confirmSubject: "Confirmez votre inscription à Pleventy",
+    confirmText:
+      "Pour recevoir les sorties gratuites du week-end chaque vendredi, confirmez votre inscription. Si vous n'avez rien demandé, ignorez cet email.",
+    manageSubject: "Votre inscription à Pleventy est déjà active",
+    manageText:
+      "Cette adresse reçoit déjà l'email du vendredi. Vous pouvez changer de lieu ou vous désinscrire.",
+    manage: "Changer de lieu ou se désinscrire",
+    weekendSubject: (count: number) =>
+      count === 1
+        ? "Ce week-end : 1 sortie gratuite"
+        : `Ce week-end : ${count} sorties gratuites`,
+    weekendIntro: (place: string) => `Gratuit ce week-end : ${place}.`,
+    region: "Paris et Île-de-France",
+    all: "Voir toutes les sorties gratuites",
+    check: "Vérifiez les horaires sur la page de l'événement.",
+  },
   pages: "Pages",
   previous: "Précédent",
   next: "Suivant",
@@ -321,6 +362,45 @@ const en: typeof fr = {
     map: "Background map, served by OpenFreeMap",
     addresses: "Location of shared events",
     cities: "Checking requested cities, via Open-Meteo",
+  },
+  mail: {
+    title: "The free weekend, by email",
+    intro: "Every Friday, free things to do at the weekend. Nothing else.",
+    action: "Get the email",
+    address: "Your email address",
+    subscribe: "Subscribe",
+    privacy:
+      "We only keep your address, language and place. Everything is deleted when you unsubscribe.",
+    sent: "Check your inbox: a link is waiting for you to confirm.",
+    errors: {
+      email: "Check the email address.",
+      place: "Choose a place from the list.",
+      busy: "Too many requests right now. Try again later.",
+      failed: "The email could not be sent. Try again later.",
+    },
+    confirmHelp: (email) => `Get free events every Friday at ${email}?`,
+    confirm: "Confirm",
+    active: (email) => `The Friday email goes to ${email}.`,
+    save: "Save",
+    saved: "Saved.",
+    unsubscribe: "Unsubscribe",
+    unsubscribed: "You are unsubscribed, and your address is deleted.",
+    expired: "This link no longer works.",
+    confirmSubject: "Confirm your Pleventy subscription",
+    confirmText:
+      "To get the weekend's free events every Friday, confirm your subscription. If you did not ask for this, ignore this email.",
+    manageSubject: "You are already subscribed to Pleventy",
+    manageText:
+      "This address already gets the Friday email. You can change the place or unsubscribe.",
+    manage: "Change place or unsubscribe",
+    weekendSubject: (count) =>
+      count === 1
+        ? "This weekend: 1 free event"
+        : `This weekend: ${count} free events`,
+    weekendIntro: (place) => `Free this weekend: ${place}.`,
+    region: "Paris and its region",
+    all: "See all free events",
+    check: "Check the times on the event's page.",
   },
   pages: "Pages",
   previous: "Previous",

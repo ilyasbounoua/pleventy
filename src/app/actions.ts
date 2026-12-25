@@ -3,13 +3,21 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { reportEvent, saveSubmission } from "@/lib/community";
-import { TIMEZONE } from "@/lib/events";
+import { findPlaces } from "@/lib/events";
 import { type Draft, EMPTY_DRAFT, extractDraft } from "@/lib/extract";
+import { TIMEZONE } from "@/lib/filters";
 import { geocode } from "@/lib/geocode";
 import { isLang, localPath } from "@/lib/i18n";
+import { readEmail } from "@/lib/newsletter";
 import { checkCity, saveCityRequest } from "@/lib/place-requests";
 import { fetchPage, parsePublicUrl } from "@/lib/safe-fetch";
 import { type DraftError, parseSubmission } from "@/lib/submission";
+import {
+  confirmSubscriber,
+  subscribe,
+  unsubscribe,
+  updateSubscriber,
+} from "@/lib/subscribers";
 
 export async function saveTheme(theme: "light" | "dark") {
   (await cookies()).set("theme", theme === "dark" ? "dark" : "light", {
@@ -108,4 +116,65 @@ export async function requestPlace(value: string, lang: string) {
     isLang(lang) ? lang : "fr",
     await readVisitor(),
   );
+}
+
+export type EmailState = {
+  email: string;
+  place: string;
+  result: "sent" | "email" | "place" | "busy" | "failed" | null;
+};
+
+async function readPlace(data: FormData) {
+  const place = readField(data, "place");
+  if (!place) return null;
+  const places = await findPlaces();
+  return places.some(({ value }) => value === place) ? place : undefined;
+}
+
+function readLang(data: FormData) {
+  const lang = readField(data, "lang");
+  return isLang(lang) ? lang : "fr";
+}
+
+export async function subscribeByEmail(
+  _state: EmailState,
+  data: FormData,
+): Promise<EmailState> {
+  const fields = {
+    email: readField(data, "email"),
+    place: readField(data, "place"),
+  };
+  const email = readEmail(fields.email);
+  if (!email) return { ...fields, result: "email" };
+  const place = await readPlace(data);
+  if (place === undefined) return { ...fields, result: "place" };
+  const result = await subscribe(
+    email,
+    readLang(data),
+    place,
+    await readVisitor(),
+  );
+  return { ...fields, result };
+}
+
+function managePath(data: FormData) {
+  const token = encodeURIComponent(readField(data, "token"));
+  return localPath(readLang(data), `/email/${token}`);
+}
+
+export async function confirmEmail(data: FormData) {
+  await confirmSubscriber(readField(data, "token"));
+  redirect(managePath(data));
+}
+
+export async function saveEmail(data: FormData) {
+  const place = await readPlace(data);
+  if (place === undefined) redirect(managePath(data));
+  await updateSubscriber(readField(data, "token"), readLang(data), place);
+  redirect(`${managePath(data)}?saved=1`);
+}
+
+export async function leaveEmail(data: FormData) {
+  await unsubscribe(readField(data, "token"));
+  redirect(`${localPath(readLang(data), "/email")}?unsubscribed=1`);
 }

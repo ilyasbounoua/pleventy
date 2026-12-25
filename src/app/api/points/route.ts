@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
-import { findPoints, TIMEZONE } from "@/lib/events";
-import { currentDay, parseFilters } from "@/lib/filters";
+import { findPoints } from "@/lib/events";
+import { currentDay, parseFilters, TIMEZONE } from "@/lib/filters";
 import { createFormatter } from "@/lib/format";
 import { isLang } from "@/lib/i18n";
 

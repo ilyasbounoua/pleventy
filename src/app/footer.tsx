@@ -10,7 +10,11 @@ export function Footer({ lang }: { lang: Lang }) {
         {" · "}
         {t.license}
       </span>
-      <a href={localPath(lang, "/sources")}>{t.sources}</a>
+      <span>
+        <a href={localPath(lang, "/email")}>{t.mail.action}</a>
+        {" · "}
+        <a href={localPath(lang, "/sources")}>{t.sources}</a>
+      </span>
     </footer>
   );
 }

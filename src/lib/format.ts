@@ -1,5 +1,6 @@
-import { type EventRow, type PointRow, TIMEZONE } from "./events";
-import { type Lang, messages } from "./i18n";
+import type { EventRow, PointRow } from "./events.ts";
+import { TIMEZONE } from "./filters.ts";
+import { type Lang, messages } from "./i18n.ts";
 
 export function createFormatter(lang: Lang) {
   const t = messages[lang];

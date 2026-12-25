@@ -1,5 +1,6 @@
 import { type Category, isCategory } from "./categories.ts";
 
+export const TIMEZONE = "Europe/Paris";
 export const PAGE_SIZE = 20;
 export const DEFAULT_DAYS = 6;
 

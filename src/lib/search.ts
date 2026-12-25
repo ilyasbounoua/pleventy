@@ -79,7 +79,7 @@ function dayRange(today: string, day: number, month: number): Range | null {
   return null;
 }
 
-function weekend(today: string): Range {
+export function weekend(today: string): Range {
   const sunday = nextWeekday(today, 0);
   const saturday = addDays(sunday, -1);
   return { from: saturday < today ? today : saturday, to: sunday };

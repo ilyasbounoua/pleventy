@@ -1,11 +1,9 @@
 import type { PriceType } from "../sources/types.ts";
 import type { Category } from "./categories.ts";
 import { sql } from "./db.ts";
-import { type Filters, PAGE_SIZE } from "./filters.ts";
+import { type Filters, PAGE_SIZE, parseFilters, TIMEZONE } from "./filters.ts";
 import { simplify } from "./places.ts";
 import { searchWords } from "./search.ts";
-
-export const TIMEZONE = "Europe/Paris";
 
 export type EventRow = {
   id: string;
@@ -90,10 +88,9 @@ function matching(filters: Filters) {
   `;
 }
 
-export async function findEvents(filters: Filters): Promise<EventRow[]> {
+function columns(filters: Filters) {
   const here = position(filters);
-  return sql<EventRow[]>`
-    SELECT
+  return sql`
       e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.categories,
       e.sold_out AS "soldOut",
       ARRAY(
@@ -107,14 +104,49 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
       e.age_min AS "ageMin", e.age_max AS "ageMax",
       e.checked_at AS "checkedAt", s.starts_at AS "nextSession",
       e.is_one_off AS "isOneOff",
-      ${here ? sql`ST_Distance(e.location, ${here})` : sql`NULL::float8`} AS distance,
-      count(*) OVER ()::int AS total
+      ${here ? sql`ST_Distance(e.location, ${here})` : sql`NULL::float8`} AS distance
+  `;
+}
+
+export async function findEvents(filters: Filters): Promise<EventRow[]> {
+  return sql<EventRow[]>`
+    SELECT ${columns(filters)}, count(*) OVER ()::int AS total
     ${matching(filters)}
     ORDER BY
       ${filters.q ? sql`strict_word_similarity(${simplify(filters.q)}, e.title) >= 0.5 DESC,` : sql``}
       e.is_one_off DESC, s.starts_at NULLS LAST, e.end_date, e.id
     LIMIT ${PAGE_SIZE} OFFSET ${(filters.page - 1) * PAGE_SIZE}
   `;
+}
+
+export async function findFreePicks(
+  from: string,
+  to: string,
+  place: string | null,
+  count: number,
+): Promise<EventRow[]> {
+  const filters = { ...parseFilters({}, from), to, place };
+  const picks = await sql<EventRow[]>`
+    SELECT ${columns(filters)}, count(*) OVER ()::int AS total
+    ${matching(filters)}
+      AND e.price_type = 'free' AND NOT e.sold_out AND s.starts_at IS NOT NULL
+      AND e.title !~* '(don|collecte) d[eu] sang'
+    ORDER BY
+      row_number() OVER (
+        PARTITION BY e.categories[1]
+        ORDER BY e.is_one_off DESC, md5(e.id::text || ${from}::text)
+      ),
+      e.is_one_off DESC, md5(e.id::text || ${from}::text)
+    LIMIT ${count * 3}
+  `;
+  const slots = new Map<string, EventRow>();
+  for (const pick of picks) {
+    const slot = `${pick.venue ?? pick.id} ${Number(pick.nextSession)}`;
+    if (!slots.has(slot)) slots.set(slot, pick);
+  }
+  return [...slots.values()]
+    .slice(0, count)
+    .toSorted((a, b) => Number(a.nextSession) - Number(b.nextSession));
 }
 
 export type PointRow = Pick<
