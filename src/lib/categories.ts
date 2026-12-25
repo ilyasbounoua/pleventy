@@ -32,11 +32,6 @@ export function isCategory(value: string): value is Category {
   return CATEGORIES.includes(value as Category);
 }
 
-export function readSkipped(chosen: unknown[]): Category[] | null {
-  const skipped = CATEGORIES.filter((category) => !chosen.includes(category));
-  return skipped.length === CATEGORIES.length ? null : skipped;
-}
-
 export function categorize(
   labels: string[],
   mapping: Record<string, Category>,

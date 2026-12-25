@@ -58,18 +58,6 @@ CREATE TABLE IF NOT EXISTS place_requests (
   requests integer NOT NULL DEFAULT 1
 );
 
-CREATE TABLE IF NOT EXISTS subscribers (
-  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-  email text NOT NULL UNIQUE,
-  token text NOT NULL UNIQUE,
-  lang text NOT NULL CHECK (lang IN ('fr', 'en')),
-  place text,
-  skipped_categories text[] NOT NULL DEFAULT '{}',
-  confirmed boolean NOT NULL DEFAULT false,
-  sent_for date,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
 CREATE TABLE IF NOT EXISTS uses (
   id text NOT NULL,
   expires_at timestamptz NOT NULL

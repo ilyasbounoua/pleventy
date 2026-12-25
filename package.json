@@ -10,7 +10,6 @@
     "format": "biome format --write",
     "test": "node --test \"src/**/*.test.ts\"",
     "import": "node --env-file=.env src/import.ts",
-    "email": "node --env-file=.env src/send-emails.ts",
     "db:setup": "docker compose up -d --wait && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U pleventy pleventy < db/schema.sql",
     "typecheck": "next typegen && tsc --noEmit",
     "review": "node --env-file=.env src/review.ts"
@@ -20,7 +19,6 @@
     "entities": "^9.0.0",
     "maplibre-gl": "^6.23.1",
     "next": "16.5.3",
-    "nodemailer": "^11.2.0",
     "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -28,7 +26,6 @@
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
     "@types/node": "^24.19.5",
-    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "typescript": "^5"

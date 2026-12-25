@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   rewrites: async () => [
     { source: "/", destination: "/fr" },
-    { source: "/email/:path*", destination: "/fr/email/:path*" },
     { source: "/sources", destination: "/fr/sources" },
     { source: "/share/:path*", destination: "/fr/share/:path*" },
   ],

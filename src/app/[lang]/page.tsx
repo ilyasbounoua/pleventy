@@ -2,7 +2,6 @@ import { notFound, redirect } from "next/navigation";
 import { findEvents, findPlaces } from "@/lib/events";
 import { currentDay, PAGE_SIZE, parseFilters, TIMEZONE } from "@/lib/filters";
 import { isLang, localPath, messages } from "@/lib/i18n";
-import { EMAIL_ENABLED } from "@/lib/mailer";
 import { EventCard } from "../event-card";
 import { EventMap } from "../event-map";
 import { FilterBar } from "../filter-bar";
@@ -104,17 +103,6 @@ export default async function Home({
           count={Math.ceil(total / PAGE_SIZE)}
           query={query}
         />
-        {EMAIL_ENABLED && (
-          <aside className="invite">
-            <div>
-              <h2>{t.mail.title}</h2>
-              <p>{t.mail.intro}</p>
-            </div>
-            <a className="button" href={localPath(lang, "/email")}>
-              {t.mail.action}
-            </a>
-          </aside>
-        )}
       </main>
       <Footer lang={lang} />
     </>

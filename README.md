@@ -36,7 +36,6 @@ No ads, no account.
 
 ### Planned
 
-- Friday email with free events for the weekend, by place and category
 - More sources and more cities
 
 ## Development
