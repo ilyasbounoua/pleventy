@@ -1,12 +1,47 @@
-# Pleventy
+<div align="center">
+  <img src="docs/images/banner.png" width="640" alt="Pleventy: find plenty of events around you" />
+</div>
 
-Find plenty of events around you. Currently covers Paris.
+<div align="center">
 
-## Setup
+[![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-C8161D?style=for-the-badge&labelColor=0F5A3D)](LICENSE)
+![Coverage: Paris and its region](https://img.shields.io/badge/coverage-Paris_and_its_region-E8C95A?style=for-the-badge&labelColor=0F5A3D)
 
-Requires Node 24+ and Docker.
+</div>
 
-```bash
+A free and open source website that gathers the events around you in one place, starting with Paris and its region.
+
+No ads, no account.
+
+## Screenshots
+
+<div align="center">
+  <img src="docs/images/home.png" width="41%" alt="Home page with search, filters, events and map" />
+  <img src="docs/images/dark.png" width="41%" alt="Search for jazz in Paris under 20 euros, in dark mode" />
+  <img src="docs/images/mobile.png" width="13%" alt="Home page on a phone" />
+</div>
+
+## Features
+
+- Search in plain words, in French or English: "free jazz concert this weekend"
+- Filters by place, distance, date, price, age and category
+- Map of all matching events
+- Repeats between sources hidden
+- Source and last check date on every event
+- Event sharing: paste a link, and it is published after review
+- Requests for cities not covered yet
+- French and English, light and dark themes
+
+### Planned
+
+- Friday email with the free events of the weekend
+- More sources and more cities
+
+## Development
+
+Built with [Next.js](https://nextjs.org), TypeScript and [PostGIS](https://postgis.net). Requires Node 24+ and Docker.
+
+```sh
 npm install
 cp .env.example .env
 npm run db:setup
@@ -14,31 +49,59 @@ npm run import
 npm run dev
 ```
 
-Run `npm run import` daily to refresh events.
+The site opens on <http://localhost:3000>.
 
-## Reviewing shared events
+| Command | Use |
+|---|---|
+| `npm run import` | Fetch events from all sources, to run daily |
+| `npm run review` | List shared events waiting for review |
+| `npm test` | Tests |
+| `npm run lint` | Linter |
+| `npm run typecheck` | Type check |
 
-Shared events stay hidden until approved.
+### Reviewing shared events
 
-```bash
-npm run review
-npm run review -- approve <id> <reason>
-npm run review -- reject <id> <reason>
+Shared events stay hidden until they are approved. A local model can do it, through [Ollama](https://ollama.com):
+
+```sh
+ollama pull qwen3:4b
+npm run review -- auto
 ```
 
-`npm run review -- places` lists the places visitors asked for.
+When the model is unsure, the event waits for a person:
 
-`npm run review -- auto` reviews them with a local model through [Ollama](https://ollama.com) (`ollama pull qwen3:4b`, or set `REVIEW_MODEL`). Doubtful events stay hidden for a person to decide. Run it regularly.
+| Command | Use |
+|---|---|
+| `npm run review -- approve <id> <reason>` | Publish an event |
+| `npm run review -- reject <id> <reason>` | Refuse an event |
+| `npm run review -- places` | List the cities visitors asked for |
 
-## Adding a source
+`REVIEW_MODEL` and `OLLAMA_URL` in `.env` change the model and its address.
 
-Implement `Source` in `src/sources/`, register it in `src/import.ts` and describe it in `src/sources/catalog.ts`.
+### Adding a source
 
-## Data
+1. Create a file in `src/sources/` that exports a `Source`, described in [`types.ts`](src/sources/types.ts). [`paris.ts`](src/sources/paris.ts) is a good example.
+2. Add it to the list in [`src/import.ts`](src/import.ts).
+3. Add its name, link and licence to [`catalog.ts`](src/sources/catalog.ts), so it is credited on the site.
 
-Events come from [Que faire à Paris](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/), Ville de Paris.
+Only use sources whose licence allows reuse.
 
-## License
+## Credits
+
+Events:
+
+- [Que faire à Paris](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/), Ville de Paris, ODbL
+- [OpenAgenda, Île-de-France](https://data.iledefrance.fr/explore/dataset/evenements-publics-cibul/), Licence Ouverte 2.0
+
+Maps and places:
+
+- [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL, served by [OpenFreeMap](https://openfreemap.org)
+- [Base Adresse Nationale](https://adresse.data.gouv.fr/), Licence Ouverte 2.0
+- [GeoNames](https://www.geonames.org/), CC BY 4.0, through [Open-Meteo](https://open-meteo.com)
+
+Font: [Gabarito](https://fonts.google.com/specimen/Gabarito), SIL Open Font License 1.1
+
+## Licence
 
 Copyright (C) 2026 [Ilyas Bounoua](https://github.com/ilyasbounoua)
 
