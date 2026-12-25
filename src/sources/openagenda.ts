@@ -33,7 +33,7 @@ const FIELDS = [
 
 const NOT_EVENTS = {
   agenda:
-    /structures d.accueil et d.hébergement|stage permis|france travail|france num/i,
+    /structures d.accueil et d.hébergement|stage permis|semaine du vivant|france travail|france num/i,
   title: /disneyland.*(billet|daté)|\bscolaires?\b|\bwebinaire\b/i,
   conditions: /^(sur )?invitation$/i,
 };

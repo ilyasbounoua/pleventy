@@ -3,17 +3,20 @@ import { paris } from "../sources/paris.ts";
 import type { Source } from "../sources/types.ts";
 import { sql } from "./db.ts";
 import { markDuplicates } from "./duplicates.ts";
+import { isOuting } from "./outings.ts";
 import { isOneOff } from "./parse.ts";
 import { searchableText } from "./places.ts";
 
 const sources: Source[] = [paris, openAgenda];
 
 async function importSource(source: Source) {
-  const events = (await source.fetchEvents()).map((event) => ({
-    ...event,
-    isOneOff: isOneOff(event),
-    searchText: searchableText(event),
-  }));
+  const events = (await source.fetchEvents())
+    .filter(({ title }) => isOuting(title))
+    .map((event) => ({
+      ...event,
+      isOneOff: isOneOff(event),
+      searchText: searchableText(event),
+    }));
   if (events.length === 0) throw new Error("no events returned");
 
   await sql.begin(async (tx) => {
