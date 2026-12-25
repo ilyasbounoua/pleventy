@@ -130,9 +130,27 @@ button,
 .hero p {
   position: relative;
   z-index: 1;
-  min-height: 4rem;
   padding-top: 0.75rem;
   font-size: 1.15rem;
+}
+
+.search {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.5rem;
+  max-width: 34rem;
+  margin-top: 1.25rem;
+}
+
+.search input {
+  flex: 1;
+  min-height: 3.25rem;
+  padding: 0 1.1rem;
+}
+
+.search input::placeholder {
+  color: var(--muted);
 }
 
 .hero.small {
@@ -665,4 +683,8 @@ footer {
   display: grid;
   gap: 1rem;
   list-style: none;
+}
+
+main > .button {
+  justify-self: start;
 }

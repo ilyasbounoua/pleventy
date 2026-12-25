@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS events (
   audience_text text,
   categories text[] NOT NULL DEFAULT '{other}',
   sold_out boolean NOT NULL DEFAULT false,
+  search_text text NOT NULL DEFAULT '',
   duplicate_of bigint REFERENCES events ON DELETE SET NULL,
   checked_at timestamptz NOT NULL DEFAULT now(),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -36,6 +37,8 @@ CREATE TABLE IF NOT EXISTS events (
 );
 
 CREATE INDEX IF NOT EXISTS events_location_idx ON events USING gist (location);
+
+CREATE INDEX IF NOT EXISTS events_search_text_idx ON events USING gin (search_text gin_trgm_ops);
 
 CREATE INDEX IF NOT EXISTS events_duplicate_of_idx ON events (duplicate_of);
 

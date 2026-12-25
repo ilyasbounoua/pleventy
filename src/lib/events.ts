@@ -2,6 +2,8 @@ import type { PriceType } from "../sources/types.ts";
 import type { Category } from "./categories.ts";
 import { sql } from "./db.ts";
 import { type Filters, PAGE_SIZE } from "./filters.ts";
+import { simplify } from "./places.ts";
+import { searchWords } from "./search.ts";
 
 export const TIMEZONE = "Europe/Paris";
 
@@ -38,8 +40,19 @@ function position({ lat, lon }: Filters) {
 }
 
 function matching(filters: Filters) {
-  const { from, to, priceMin, priceMax, age, kind, place, radius, categories } =
-    filters;
+  const {
+    q,
+    from,
+    to,
+    priceMin,
+    priceMax,
+    age,
+    kind,
+    place,
+    radius,
+    categories,
+  } = filters;
+  const words = searchWords(q);
   const here = position(filters);
   return sql`
     FROM events e
@@ -58,10 +71,20 @@ function matching(filters: Filters) {
         OR (NOT e.has_sessions AND e.start_date <= ${to}::date AND e.end_date >= ${from}::date)
       )
       ${priceMin === null ? sql`` : sql`AND (e.price_max IS NULL OR e.price_max >= ${priceMin})`}
-      ${priceMax === null ? sql`` : sql`AND (e.price_min <= ${priceMax} OR (e.price_min IS NULL AND (e.price_type <> 'paid' OR ${priceMax > 0})))`}
+      ${priceMax === null ? sql`` : sql`AND (e.price_min <= ${priceMax} OR (e.price_min IS NULL AND (e.price_type = 'conditional' OR ${priceMax > 0})))`}
       ${place === null ? sql`` : sql`AND ${place} IN (e.city, e.postal_code)`}
       ${age === null ? sql`` : sql`AND coalesce(e.age_min, 0) <= ${age} AND coalesce(e.age_max, 999) >= ${age}`}
       ${categories.length === 0 ? sql`` : sql`AND e.categories && ${categories}::text[]`}
+      ${
+        words.length === 0
+          ? sql``
+          : words.map(
+              (word) => sql`AND (
+        e.search_text LIKE ${`% ${word}%`}
+        OR (length(${word}::text) > 4 AND strict_word_similarity(${word}, e.title) >= 0.5)
+      )`,
+            )
+      }
       ${kind === null ? sql`` : sql`AND e.is_one_off = ${kind === "one-off"}`}
       ${here ? sql`AND ST_DWithin(e.location, ${here}, ${radius * 1000})` : sql``}
   `;
@@ -87,7 +110,9 @@ export async function findEvents(filters: Filters): Promise<EventRow[]> {
       ${here ? sql`ST_Distance(e.location, ${here})` : sql`NULL::float8`} AS distance,
       count(*) OVER ()::int AS total
     ${matching(filters)}
-    ORDER BY e.is_one_off DESC, s.starts_at NULLS LAST, e.end_date, e.id
+    ORDER BY
+      ${filters.q ? sql`strict_word_similarity(${simplify(filters.q)}, e.title) >= 0.5 DESC,` : sql``}
+      e.is_one_off DESC, s.starts_at NULLS LAST, e.end_date, e.id
     LIMIT ${PAGE_SIZE} OFFSET ${(filters.page - 1) * PAGE_SIZE}
   `;
 }

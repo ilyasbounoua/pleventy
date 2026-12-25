@@ -11,6 +11,7 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 export type Kind = "one-off" | "ongoing";
 
 export type Filters = {
+  q: string;
   from: string;
   to: string;
   priceMin: number | null;
@@ -42,7 +43,7 @@ function readNumber(value: unknown, min: number, max: number): number | null {
   return number >= min && number <= max ? number : null;
 }
 
-function addDays(date: string, days: number) {
+export function addDays(date: string, days: number) {
   const result = new Date(`${date}T00:00:00Z`);
   result.setUTCDate(result.getUTCDate() + days);
   return result.toISOString().slice(0, 10);
@@ -57,6 +58,7 @@ export function parseFilters(params: SearchParams, today: string): Filters {
   const lon = readNumber(params.lon, -180, 180);
   const located = lat !== null && lon !== null;
   return {
+    q: typeof params.q === "string" ? params.q.trim().slice(0, 100) : "",
     from,
     to: to && to >= from ? to : addDays(from, 6),
     priceMin: readNumber(params.priceMin, 0, 100_000),

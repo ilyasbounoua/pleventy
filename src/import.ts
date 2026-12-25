@@ -1,6 +1,7 @@
 import { sql } from "./lib/db.ts";
 import { markDuplicates } from "./lib/duplicates.ts";
 import { isOneOff } from "./lib/parse.ts";
+import { searchableText } from "./lib/places.ts";
 import { openAgenda } from "./sources/openagenda.ts";
 import { paris } from "./sources/paris.ts";
 import type { Source } from "./sources/types.ts";
@@ -11,6 +12,7 @@ async function importSource(source: Source) {
   const events = (await source.fetchEvents()).map((event) => ({
     ...event,
     isOneOff: isOneOff(event),
+    searchText: searchableText(event),
   }));
   if (events.length === 0) throw new Error("no events returned");
 
@@ -24,7 +26,8 @@ async function importSource(source: Source) {
         source, source_id, status, url, title, summary, venue, address,
         city, postal_code, location,
         start_date, end_date, has_sessions, is_one_off, price_type, price_min, price_max,
-        price_text, age_min, age_max, audience_text, categories, sold_out
+        price_text, age_min, age_max, audience_text, categories, sold_out,
+        search_text
       )
       SELECT
         ${source.id}, event->>'sourceId', 'approved', event->>'url',
@@ -37,7 +40,7 @@ async function importSource(source: Source) {
         (event->>'priceMax')::numeric, event->>'priceText',
         (event->>'ageMin')::int, (event->>'ageMax')::int, event->>'audienceText',
         ARRAY(SELECT jsonb_array_elements_text(event->'categories')),
-        (event->>'soldOut')::boolean
+        (event->>'soldOut')::boolean, event->>'searchText'
       FROM incoming
       ON CONFLICT (source, source_id) DO UPDATE SET
         url = excluded.url, title = excluded.title, summary = excluded.summary,
@@ -50,7 +53,7 @@ async function importSource(source: Source) {
         price_max = excluded.price_max, price_text = excluded.price_text,
         age_min = excluded.age_min, age_max = excluded.age_max,
         audience_text = excluded.audience_text, categories = excluded.categories,
-        sold_out = excluded.sold_out,
+        sold_out = excluded.sold_out, search_text = excluded.search_text,
         checked_at = now()
     `;
     await tx`DELETE FROM events WHERE source = ${source.id} AND checked_at < now()`;

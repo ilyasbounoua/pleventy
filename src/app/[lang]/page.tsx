@@ -8,6 +8,7 @@ import { FilterBar } from "../filter-bar";
 import { Footer } from "../footer";
 import { Header } from "../header";
 import { Pagination } from "../pagination";
+import { SearchBox } from "../search-box";
 
 export default async function Home({
   params,
@@ -39,6 +40,10 @@ export default async function Home({
   const total = events[0]?.total ?? 0;
 
   const current = search(page);
+  const everywhere = new URLSearchParams(
+    query.filter(([key]) => !["place", "lat", "lon", "radius"].includes(key)),
+  );
+  const located = filters.place !== null || filters.lat !== null;
 
   return (
     <>
@@ -46,6 +51,22 @@ export default async function Home({
         <Header lang={lang} search={current} />
         <h1>{t.tagline}</h1>
         <p>{t.coverage}</p>
+        <SearchBox
+          lang={lang}
+          q={filters.q}
+          location={Object.fromEntries(
+            query.filter(([key]) =>
+              [
+                "place",
+                "lat",
+                "lon",
+                ...(filters.lat ? ["radius"] : []),
+              ].includes(key),
+            ),
+          )}
+          places={places}
+          today={today}
+        />
       </div>
       <main>
         <FilterBar
@@ -57,6 +78,11 @@ export default async function Home({
         <output className="count">
           {total === 0 ? t.noEvents : t.events(total)}
         </output>
+        {total === 0 && located && (
+          <a className="button" href={`${localPath(lang)}?${everywhere}`}>
+            {t.searchEverywhere}
+          </a>
+        )}
         <div className="results">
           <EventMap
             label={t.map}

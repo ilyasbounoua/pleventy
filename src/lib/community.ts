@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "./db.ts";
 import type { Coordinates } from "./geocode.ts";
+import { searchableText } from "./places.ts";
 import type { Candidate, Verdict } from "./reviewer.ts";
 import type { Submission } from "./submission.ts";
 
@@ -57,7 +58,8 @@ export async function saveSubmission(
       INSERT INTO events (
         source, source_id, url, title, summary, venue, address, city,
         postal_code, location, start_date, end_date, has_sessions, is_one_off,
-        price_type, price_min, price_max, age_min, age_max, categories
+        price_type, price_min, price_max, age_min, age_max, categories,
+        search_text
       ) VALUES (
         'community', ${id}, ${url}, ${event.title}, ${event.summary},
         ${event.venue}, ${event.address}, ${event.city}, ${event.postalCode},
@@ -65,7 +67,8 @@ export async function saveSubmission(
         ${event.start}::timestamp::date,
         ${event.end ?? event.start}::timestamp::date, true, true,
         ${event.priceType}, ${event.priceMin}, ${event.priceMax},
-        ${event.ageMin}, ${event.ageMax}, ${[event.category]}
+        ${event.ageMin}, ${event.ageMax}, ${[event.category]},
+        ${searchableText(event)}
       )
       RETURNING id
     `;

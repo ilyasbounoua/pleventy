@@ -151,6 +151,7 @@ export function FilterBar({
         apply(location);
       }}
     >
+      <input type="hidden" name="q" defaultValue={filters.q} />
       <div className="place">
         <div className="field">
           <span>{t.place}</span>

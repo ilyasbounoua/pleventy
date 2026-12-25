@@ -13,6 +13,16 @@ export function simplify(text: string) {
     .trim();
 }
 
+export function searchableText(event: {
+  title: string;
+  summary: string | null;
+  venue: string | null;
+  address: string | null;
+}) {
+  const { title, summary, venue, address } = event;
+  return ` ${simplify([title, venue, address, summary].join(" "))} `;
+}
+
 export function searchPlaces(places: Place[], search: string) {
   const query = simplify(search);
   const found = places.filter(
