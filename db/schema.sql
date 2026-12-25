@@ -43,3 +43,10 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 
 CREATE INDEX IF NOT EXISTS sessions_starts_at_idx ON sessions (starts_at);
+
+CREATE TABLE IF NOT EXISTS place_requests (
+  key text PRIMARY KEY,
+  name text NOT NULL,
+  requests integer NOT NULL DEFAULT 1,
+  created_at timestamptz NOT NULL DEFAULT now()
+);

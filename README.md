@@ -26,6 +26,8 @@ npm run review -- approve <id> <reason>
 npm run review -- reject <id> <reason>
 ```
 
+`npm run review -- places` lists the places visitors asked for.
+
 ## Adding a source
 
 Implement `Source` in `src/sources/`, register it in `src/import.ts` and describe it in `src/sources/catalog.ts`.

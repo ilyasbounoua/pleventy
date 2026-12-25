@@ -2,11 +2,12 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { reportEvent, saveSubmission } from "@/lib/community";
+import { reportEvent, savePlaceRequest, saveSubmission } from "@/lib/community";
 import { TIMEZONE } from "@/lib/events";
 import { type Draft, EMPTY_DRAFT, extractDraft } from "@/lib/extract";
 import { geocode } from "@/lib/geocode";
 import { isLang, localPath } from "@/lib/i18n";
+import { parsePlaceRequest } from "@/lib/places";
 import { fetchPage, parsePublicUrl } from "@/lib/safe-fetch";
 import { type DraftError, parseSubmission } from "@/lib/submission";
 
@@ -86,4 +87,9 @@ export async function shareEvent(
 
 export async function report(id: string) {
   if (/^\d{1,18}$/.test(id)) await reportEvent(id);
+}
+
+export async function requestPlace(value: string) {
+  const name = typeof value === "string" ? parsePlaceRequest(value) : null;
+  return name !== null && savePlaceRequest(name);
 }

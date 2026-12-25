@@ -14,6 +14,7 @@ import type { Filters } from "@/lib/filters";
 import { type Lang, localPath, messages } from "@/lib/i18n";
 
 import { Dropdown } from "./dropdown";
+import { PlacePicker } from "./place-picker";
 
 type Location = { place: string } | { lat: string; lon: string };
 
@@ -151,24 +152,19 @@ export function FilterBar({
       }}
     >
       <div className="place">
-        <label>
-          {t.place}
-          <select
+        <div className="field">
+          <span>{t.place}</span>
+          <PlacePicker
+            lang={lang}
+            options={[
+              { value: "", label: t.everywhere },
+              { value: HERE, label: t.nearMe },
+              ...places,
+            ]}
             value={located ? HERE : location.place}
-            onChange={(event) => {
-              event.stopPropagation();
-              changeLocation(event.target.value);
-            }}
-          >
-            <option value="">{t.everywhere}</option>
-            <option value={HERE}>{t.nearMe}</option>
-            {places.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+            onSelect={changeLocation}
+          />
+        </div>
         {located && (
           <label>
             {t.radius}

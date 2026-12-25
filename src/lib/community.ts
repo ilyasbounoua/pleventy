@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { sql } from "./db.ts";
 import type { Coordinates } from "./geocode.ts";
+import { simplify } from "./places.ts";
 import type { Submission } from "./submission.ts";
 
 const MAX_PER_HOUR = 60;
+const MAX_NEW_PLACES_PER_HOUR = 60;
 const REPORTS_TO_HIDE = 3;
 const TIMEZONE = "Europe/Paris";
 
@@ -130,4 +132,25 @@ export async function reviewEvent(
     RETURNING id
   `;
   return rows.length > 0;
+}
+
+export async function savePlaceRequest(name: string) {
+  const rows = await sql`
+    INSERT INTO place_requests (key, name)
+    SELECT ${simplify(name)}, ${name}
+    WHERE EXISTS (SELECT FROM place_requests WHERE key = ${simplify(name)})
+      OR (
+        SELECT count(*) FROM place_requests
+        WHERE created_at > now() - interval '1 hour'
+      ) < ${MAX_NEW_PLACES_PER_HOUR}
+    ON CONFLICT (key) DO UPDATE SET requests = place_requests.requests + 1
+    RETURNING key
+  `;
+  return rows.length > 0;
+}
+
+export async function listPlaceRequests() {
+  return sql`
+    SELECT name, requests FROM place_requests ORDER BY requests DESC, name
+  `;
 }

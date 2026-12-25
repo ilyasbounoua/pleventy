@@ -37,7 +37,16 @@ export function Dropdown({
   }, []);
 
   return (
-    <details ref={details} className={`dropdown ${className}`}>
+    <details
+      ref={details}
+      className={`dropdown ${className}`}
+      onToggle={({ currentTarget }) => {
+        if (!currentTarget.open) return;
+        currentTarget
+          .querySelector<HTMLInputElement>("[type=search]")
+          ?.focus({ preventScroll: true });
+      }}
+    >
       <summary className="button" aria-label={label}>
         {summary}
       </summary>
