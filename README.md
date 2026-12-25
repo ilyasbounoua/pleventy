@@ -14,6 +14,8 @@ A free and open source website that gathers the events around you in one place, 
 
 No ads, no account.
 
+**Try it: [pleventy.vercel.app](https://pleventy.vercel.app)**
+
 ## Screenshots
 
 <div align="center">
