@@ -80,8 +80,8 @@ function matching(filters: Filters) {
           ? sql``
           : words.map(
               (word) => sql`AND (
-        e.search_text LIKE ${`% ${word}%`}
-        OR (length(${word}::text) > 4 AND strict_word_similarity(${word}, e.title) >= 0.5)
+        e.search_text LIKE ANY(${["", "s", "x", "es"].map((end) => `% ${word}${end} %`)}::text[])
+        OR (length(${word}::text) > 4 AND strict_word_similarity(${word}, e.title) >= 0.6)
       )`,
             )
       }
