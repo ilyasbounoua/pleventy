@@ -9,9 +9,9 @@ const {
 const API = CLOUDFLARE_API_TOKEN
   ? `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1`
   : `${OLLAMA_URL}/v1`;
-const MODEL =
-  process.env.REVIEW_MODEL ??
-  (CLOUDFLARE_API_TOKEN ? "@cf/qwen/qwen3-30b-a3b-fp8" : "qwen3:4b");
+const MODELS = CLOUDFLARE_API_TOKEN
+  ? ["@cf/openai/gpt-oss-20b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
+  : [process.env.REVIEW_MODEL ?? "qwen3:4b"];
 const PAGE_CHARS = 2500;
 const MIN_TITLE_MATCH = 0.6;
 
@@ -129,7 +129,7 @@ const SCHEMA = {
   additionalProperties: false,
 };
 
-async function classify(content: object): Promise<Category> {
+async function classify(model: string, content: object): Promise<Category> {
   const response = await fetch(`${API}/chat/completions`, {
     method: "POST",
     signal: AbortSignal.timeout(60_000),
@@ -138,10 +138,10 @@ async function classify(content: object): Promise<Category> {
       Authorization: `Bearer ${CLOUDFLARE_API_TOKEN ?? "local"}`,
     },
     body: JSON.stringify({
-      model: MODEL,
+      model,
       temperature: 0,
       max_tokens: 1000,
-      reasoning_effort: "none",
+      reasoning_effort: CLOUDFLARE_API_TOKEN ? "low" : "none",
       response_format: {
         type: "json_schema",
         json_schema: { name: "review", strict: true, schema: SCHEMA },
@@ -158,14 +158,15 @@ async function classify(content: object): Promise<Category> {
   return CATEGORIES.includes(category) ? category : "unclear";
 }
 
-export function decide(alone: Category, withPage: Category): Verdict {
-  if (alone === "public_event" && withPage === "public_event") {
+export function decide(answers: Category[]): Verdict {
+  if (answers.every((answer) => answer === "public_event")) {
     return { status: "approved" };
   }
-  const reason = REJECTED[alone];
-  return reason && reason === REJECTED[withPage]
+  const reasons = new Set(answers.map((answer) => REJECTED[answer]));
+  const [reason] = reasons;
+  return reason && reasons.size === 1
     ? { status: "rejected", reason }
-    : { status: "unsure", why: `${alone} / ${withPage}` };
+    : { status: "unsure", why: answers.join(" / ") };
 }
 
 export async function judge(
@@ -184,10 +185,20 @@ export async function judge(
   if (looksManipulative(`${title} ${summary ?? ""} ${event.venue ?? ""}`)) {
     return { status: "unsure", why: "possible manipulation" };
   }
-  const alone = await classify({ title, summary });
-  const withPage = await classify({
-    ...event,
-    page: page.slice(0, PAGE_CHARS),
-  });
-  return decide(alone, withPage);
+  const contents = [
+    { title, summary },
+    { ...event, page: page.slice(0, PAGE_CHARS) },
+  ];
+  const answers: Category[] = [];
+  for (const content of contents) {
+    answers.push(
+      ...(await Promise.all(MODELS.map((model) => classify(model, content)))),
+    );
+    if (
+      !answers.includes("public_event") &&
+      decide(answers).status === "unsure"
+    )
+      break;
+  }
+  return decide(answers);
 }

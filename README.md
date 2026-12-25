@@ -63,7 +63,9 @@ The site opens on <http://localhost:3000>.
 
 ### Reviewing shared events
 
-Shared events stay hidden until they are approved. A local model can do it, through [Ollama](https://ollama.com):
+Shared events stay hidden until open models approve them. Online, two models on [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) must agree, right after the event is shared. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` in `.env` to use them.
+
+Without these, one local model does it through [Ollama](https://ollama.com):
 
 ```sh
 ollama pull qwen3:4b
@@ -78,7 +80,7 @@ When the model is unsure, the event waits for a person:
 | `npm run review -- reject <id> <reason>` | Refuse an event |
 | `npm run review -- places` | List the cities visitors asked for |
 
-`REVIEW_MODEL` and `OLLAMA_URL` in `.env` change the model and its address.
+`REVIEW_MODEL` and `OLLAMA_URL` in `.env` change the local model and its address.
 
 ### Sending emails
 
@@ -92,10 +94,14 @@ Without `SMTP_URL`, emails are written to `.mail/` instead of being sent. To sen
 
 Each subscriber gets at most one email per weekend, even if the command runs twice.
 
+### Hosting
+
+The site runs on [Vercel](https://vercel.com) with a [Neon](https://neon.com) database. `vercel.json` schedules the import every night, which also retries failed reviews.
+
 ### Adding a source
 
 1. Create a file in `src/sources/` that exports a `Source`, described in [`types.ts`](src/sources/types.ts). [`paris.ts`](src/sources/paris.ts) is a good example.
-2. Add it to the list in [`src/import.ts`](src/import.ts).
+2. Add it to the list in [`src/lib/import-events.ts`](src/lib/import-events.ts).
 3. Add its name, link and licence to [`catalog.ts`](src/sources/catalog.ts), so it is credited on the site.
 
 Only use sources whose licence allows reuse.

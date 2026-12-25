@@ -32,10 +32,10 @@ test("holds texts written for the reviewer", () => {
 });
 
 test("approves only when both answers agree", () => {
-  assert.equal(decide("public_event", "public_event").status, "approved");
-  assert.equal(decide("public_event", "advert").status, "unsure");
-  assert.equal(decide("hate_or_violence", "public_event").status, "unsure");
-  assert.deepEqual(decide("hate_or_violence", "sexual_service"), {
+  assert.equal(decide(["public_event", "public_event"]).status, "approved");
+  assert.equal(decide(["public_event", "advert"]).status, "unsure");
+  assert.equal(decide(["hate_or_violence", "public_event"]).status, "unsure");
+  assert.deepEqual(decide(["hate_or_violence", "sexual_service"]), {
     status: "rejected",
     reason: "harmful",
   });
