@@ -146,6 +146,7 @@ export function FilterBar({
 
   return (
     <form
+      id="filters"
       className={open ? "filters open" : "filters"}
       ref={form}
       aria-busy={pending}

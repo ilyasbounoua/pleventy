@@ -755,3 +755,14 @@ main > .button {
   align-items: center;
   gap: 0.5rem 1rem;
 }
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.sort select {
+  width: auto;
+}

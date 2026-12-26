@@ -94,3 +94,12 @@ test("uses the saved place only when no filter is given", () => {
   assert.equal(read({ place: "Lyon" }), "Lyon");
   assert.equal(read({ q: "jazz" }), undefined);
 });
+
+test("sorts by distance only near a position", () => {
+  const read = (params: object) => parseFilters({ ...params }, today).sort;
+  assert.equal(read({}), "mix");
+  assert.equal(read({ sort: "price" }), "price");
+  assert.equal(read({ sort: "drop table" }), "mix");
+  assert.equal(read({ sort: "distance" }), "mix");
+  assert.equal(read({ sort: "distance", lat: "48.8", lon: "2.3" }), "distance");
+});

@@ -109,13 +109,47 @@ function columns(filters: Filters) {
   `;
 }
 
+const SOONEST = sql`e."isOneOff" DESC, e."nextSession" NULLS LAST, e."endDate", e.id`;
+
+function order({ sort, q, categories }: Filters) {
+  if (sort === "date") return sql`e.day, ${SOONEST}`;
+  if (sort === "price") {
+    return sql`
+      CASE WHEN e."priceType" = 'free' THEN 0 ELSE e."priceMin" END NULLS LAST,
+      ${SOONEST}
+    `;
+  }
+  if (sort === "distance") return sql`e.distance NULLS LAST, ${SOONEST}`;
+  const best = q
+    ? sql`strict_word_similarity(${simplify(q)}, e.title) >= 0.5 DESC,`
+    : sql``;
+  if (categories.length === 1) return sql`${best} e.day, ${SOONEST}`;
+  return sql`
+    ${best} e.day,
+    row_number() OVER (PARTITION BY e.day, e.slot ORDER BY e.turn, ${SOONEST}),
+    e.slot
+  `;
+}
+
 export async function findEvents(filters: Filters): Promise<EventRow[]> {
   return sql<EventRow[]>`
-    SELECT ${columns(filters)}, count(*) OVER ()::int AS total
-    ${matching(filters)}
-    ORDER BY
-      ${filters.q ? sql`strict_word_similarity(${simplify(filters.q)}, e.title) >= 0.5 DESC,` : sql``}
-      e.is_one_off DESC, s.starts_at NULLS LAST, e.end_date, e.id
+    SELECT e.* FROM (
+      SELECT e.*, row_number() OVER (
+        PARTITION BY e.day, e.categories[1] ORDER BY ${SOONEST}
+      ) AS turn
+      FROM (
+        SELECT ${columns(filters)}, count(*) OVER ()::int AS total,
+          coalesce((s.starts_at AT TIME ZONE ${TIMEZONE})::date, ${filters.from}::date) AS day,
+          CASE
+            WHEN e.categories[1] = 'music' THEN 1
+            WHEN e.categories[1] IN ('theatre', 'comedy', 'dance', 'circus') THEN 2
+            WHEN e.categories[1] = 'exhibition' THEN 3
+            ELSE 4
+          END AS slot
+        ${matching(filters)}
+      ) e
+    ) e
+    ORDER BY ${order(filters)}
     LIMIT ${PAGE_SIZE} OFFSET ${(filters.page - 1) * PAGE_SIZE}
   `;
 }

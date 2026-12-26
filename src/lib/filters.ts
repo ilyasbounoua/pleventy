@@ -12,6 +12,10 @@ export type SearchParams = Record<string, string | string[] | undefined>;
 
 export type Kind = "one-off" | "ongoing";
 
+export const SORTS = ["mix", "date", "price", "distance"] as const;
+
+export type Sort = (typeof SORTS)[number];
+
 export type Filters = {
   q: string;
   from: string;
@@ -25,6 +29,7 @@ export type Filters = {
   lat: number | null;
   lon: number | null;
   radius: number;
+  sort: Sort;
   page: number;
 };
 
@@ -43,6 +48,11 @@ function readNumber(value: unknown, min: number, max: number): number | null {
   if (typeof value !== "string" || value.trim() === "") return null;
   const number = Number(value);
   return number >= min && number <= max ? number : null;
+}
+
+function readSort(value: unknown, located: boolean): Sort {
+  const sort = SORTS.find((name) => name === value) ?? "mix";
+  return sort === "distance" && !located ? "mix" : sort;
 }
 
 export function addDays(date: string, days: number) {
@@ -104,6 +114,7 @@ export function parseFilters(params: SearchParams, today: string): Filters {
     lat: located ? lat : null,
     lon: located ? lon : null,
     radius: readNumber(params.radius, 1, 50) ?? 5,
+    sort: readSort(params.sort, located),
     page: Math.floor(readNumber(params.page, 1, 10_000) ?? 1),
   };
 }

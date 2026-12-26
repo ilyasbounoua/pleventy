@@ -16,6 +16,7 @@ import { Footer } from "../footer";
 import { Header } from "../header";
 import { Pagination } from "../pagination";
 import { SearchBox } from "../search-box";
+import { SortSelect } from "../sort-select";
 
 export default async function Home({
   params,
@@ -57,6 +58,7 @@ export default async function Home({
   const defaults = parseFilters({}, today);
   const isFiltered = Object.entries(criteria).some(
     ([key, value]) =>
+      key !== "sort" &&
       String(value) !== String(defaults[key as keyof typeof defaults]),
   );
   const located = filters.place !== null || filters.lat !== null;
@@ -91,6 +93,14 @@ export default async function Home({
               {t.clearFilters}
             </a>
           )}
+          {total > 1 && (
+            <SortSelect
+              lang={lang}
+              sort={filters.sort}
+              located={filters.lat !== null}
+              query={query}
+            />
+          )}
         </div>
         {total === 0 && located && (
           <a className="button" href={`${localPath(lang)}?${everywhere}`}>
@@ -101,7 +111,7 @@ export default async function Home({
           <EventMap
             label={t.map}
             failure={t.mapFailed}
-            search={`?${new URLSearchParams([...query, ["lang", lang]])}`}
+            search={`?${new URLSearchParams([...query.filter(([key]) => key !== "sort"), ["lang", lang]])}`}
           />
           <ul>
             {events.map((event) => (
