@@ -440,9 +440,7 @@ summary::-webkit-details-marker {
 }
 
 .map.failed {
-  display: grid;
-  place-items: center;
-  padding: 1rem;
+  padding: 3rem 1rem;
   text-align: center;
 }
 
