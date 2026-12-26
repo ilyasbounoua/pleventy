@@ -1,6 +1,13 @@
+import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { findEvents, findPlaces } from "@/lib/events";
-import { currentDay, PAGE_SIZE, parseFilters, TIMEZONE } from "@/lib/filters";
+import {
+  currentDay,
+  PAGE_SIZE,
+  parseFilters,
+  TIMEZONE,
+  withSavedPlace,
+} from "@/lib/filters";
 import { isLang, localPath, messages } from "@/lib/i18n";
 import { EventCard } from "../event-card";
 import { EventMap } from "../event-map";
@@ -18,7 +25,11 @@ export default async function Home({
   if (!isLang(lang)) notFound();
   const t = messages[lang];
   const today = currentDay(TIMEZONE);
-  const filters = parseFilters(await searchParams, today);
+  const savedPlace = (await cookies()).get("place")?.value;
+  const filters = parseFilters(
+    withSavedPlace(await searchParams, savedPlace, today),
+    today,
+  );
   const [events, places] = await Promise.all([
     findEvents(filters),
     findPlaces(),
@@ -76,7 +87,7 @@ export default async function Home({
             {total === 0 ? t.noEvents : t.events(total)}
           </output>
           {isFiltered && (
-            <a className="button" href={localPath(lang)}>
+            <a className="button" href={`${localPath(lang)}?place=`}>
               {t.clearFilters}
             </a>
           )}
@@ -89,6 +100,7 @@ export default async function Home({
         <div className="results">
           <EventMap
             label={t.map}
+            failure={t.mapFailed}
             search={`?${new URLSearchParams([...query, ["lang", lang]])}`}
           />
           <ul>

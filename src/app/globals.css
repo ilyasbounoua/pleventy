@@ -132,6 +132,7 @@ button,
   z-index: 1;
   padding-top: 0.75rem;
   font-size: 1.15rem;
+  white-space: pre-line;
 }
 
 .search {
@@ -436,6 +437,13 @@ summary::-webkit-details-marker {
   overflow: hidden;
   border-radius: 1.4rem;
   background: light-dark(#d9efc4, #1d4a39);
+}
+
+.map.failed {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
 }
 
 .popup {

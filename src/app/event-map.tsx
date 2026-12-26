@@ -82,12 +82,21 @@ async function describe(features: { properties: unknown }[], search: string) {
   return list;
 }
 
-export function EventMap({ label, search }: { label: string; search: string }) {
+export function EventMap({
+  label,
+  failure,
+  search,
+}: {
+  label: string;
+  failure: string;
+  search: string;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre>(null);
   const points = useRef<Points>({ type: "FeatureCollection", features: [] });
   const latestSearch = useRef(search);
   const theme = useTheme();
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     latestSearch.current = search;
@@ -229,7 +238,9 @@ export function EventMap({ label, search }: { label: string; search: string }) {
       });
     }
 
-    create().catch(() => {});
+    create().catch(() => {
+      if (!cancelled) setFailed(true);
+    });
     return () => {
       cancelled = true;
       map.current = null;
@@ -237,5 +248,6 @@ export function EventMap({ label, search }: { label: string; search: string }) {
     };
   }, [theme]);
 
+  if (failed) return <p className="map failed">{failure}</p>;
   return <section ref={container} className="map" aria-label={label} />;
 }

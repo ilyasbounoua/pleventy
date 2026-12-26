@@ -65,6 +65,15 @@ export function countActive(filters: Filters, today: string) {
   ].filter(Boolean).length;
 }
 
+export function withSavedPlace(
+  params: SearchParams,
+  place: string | undefined,
+  today: string,
+): SearchParams {
+  const names = Object.keys(parseFilters({}, today));
+  return names.some((name) => name in params) ? params : { ...params, place };
+}
+
 export function parseFilters(params: SearchParams, today: string): Filters {
   const requested = readDate(params.from);
   const from = requested && requested > today ? requested : today;

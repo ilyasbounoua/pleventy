@@ -14,11 +14,20 @@ import { reviewPending } from "@/lib/review-pending";
 import { fetchPage, parsePublicUrl } from "@/lib/safe-fetch";
 import { type DraftError, parseSubmission } from "@/lib/submission";
 
+const PREFERENCE = { maxAge: 60 * 60 * 24 * 365, sameSite: "lax" } as const;
+
 export async function saveTheme(theme: "light" | "dark") {
-  (await cookies()).set("theme", theme === "dark" ? "dark" : "light", {
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: "lax",
-  });
+  (await cookies()).set(
+    "theme",
+    theme === "dark" ? "dark" : "light",
+    PREFERENCE,
+  );
+}
+
+export async function savePlace(value: string) {
+  const place = String(value).slice(0, 100);
+  if (place) (await cookies()).set("place", place, PREFERENCE);
+  else (await cookies()).delete("place");
 }
 
 export type ShareState = {

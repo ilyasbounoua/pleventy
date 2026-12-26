@@ -13,6 +13,7 @@ import type { Place } from "@/lib/events";
 import { countActive, type Filters } from "@/lib/filters";
 import { type Lang, localPath, messages } from "@/lib/i18n";
 
+import { savePlace } from "./actions";
 import { Dropdown } from "./dropdown";
 import { PlacePicker } from "./place-picker";
 
@@ -113,6 +114,7 @@ export function FilterBar({
     const request = ++locationRequest.current;
     if (value !== HERE) {
       setMessage("");
+      savePlace(value).catch(() => {});
       setLocation({ place: value });
       apply({ place: value });
       return;

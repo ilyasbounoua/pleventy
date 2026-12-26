@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countActive, parseFilters } from "./filters.ts";
+import { countActive, parseFilters, withSavedPlace } from "./filters.ts";
 
 const today = "2026-12-28";
 
@@ -83,4 +83,14 @@ test("counts the filters in use", () => {
   assert.equal(count({ q: "jazz", page: "2" }), 0);
   assert.equal(count({ priceMin: "5", priceMax: "20", place: "Paris" }), 2);
   assert.equal(count({ to: "2027-01-31", categories: "music,kids" }), 2);
+});
+
+test("uses the saved place only when no filter is given", () => {
+  const read = (params: object) =>
+    withSavedPlace({ ...params }, "Rennes", "2026-12-26").place;
+  assert.equal(read({}), "Rennes");
+  assert.equal(read({ utm_source: "friend" }), "Rennes");
+  assert.equal(read({ place: "" }), "");
+  assert.equal(read({ place: "Lyon" }), "Lyon");
+  assert.equal(read({ q: "jazz" }), undefined);
 });
