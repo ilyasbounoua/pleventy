@@ -17,10 +17,6 @@ export function EventCard({ lang, event }: { lang: Lang; event: EventRow }) {
       (part, index, [first]) => part && (index === 0 || !first?.includes(part)),
     )
     .join(", ");
-  const isTranslated = lang === "en" && event.titleEn !== null;
-  const title = isTranslated ? event.titleEn : event.title;
-  const summary = isTranslated ? event.summaryEn : event.summary;
-  const textLang = isTranslated ? "en" : "fr";
   return (
     <li className="card">
       <svg
@@ -33,14 +29,14 @@ export function EventCard({ lang, event }: { lang: Lang; event: EventRow }) {
       </svg>
       <div className="content">
         <p className="date">{format.date(event)}</p>
-        <h2 lang={textLang}>
+        <h2 lang="fr">
           <a href={event.url} target="_blank" rel="noreferrer">
-            {title}
+            {event.title}
           </a>
         </h2>
-        {summary && (
-          <p className="summary" lang={textLang}>
-            {summary}
+        {event.summary && (
+          <p className="summary" lang="fr">
+            {event.summary}
           </p>
         )}
         {place && (
@@ -65,7 +61,6 @@ export function EventCard({ lang, event }: { lang: Lang; event: EventRow }) {
               </a>
             </Fragment>
           ))}
-          {isTranslated && ` · ${t.translated(event.title)}`}
         </p>
         {event.source === COMMUNITY && (
           <ReportButton id={event.id} label={t.report} done={t.reported} />

@@ -12,14 +12,13 @@ export async function GET(request: NextRequest) {
     .split(",")
     .filter((id) => /^\d{1,18}$/.test(id))
     .slice(0, MAX_EVENTS);
-  const lang = isLang(params.lang) ? params.lang : "fr";
-  const format = createFormatter(lang);
+  const format = createFormatter(isLang(params.lang) ? params.lang : "fr");
   const filters = parseFilters(params, currentDay(TIMEZONE));
   const events = await findDetails(ids, filters);
   return Response.json(
     events.map((event) => ({
       url: event.url,
-      title: (lang === "en" && event.titleEn) || event.title,
+      title: event.title,
       details: `${format.date(event)} · ${format.price(event)}`,
     })),
   );

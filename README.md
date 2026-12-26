@@ -32,8 +32,7 @@ No ads, no account.
 - Source and last check date on every event
 - Event sharing: paste a link, and it is published after review
 - Requests for cities not covered yet
-- French and English, with event texts translated automatically
-- Light and dark themes
+- French and English, light and dark themes
 
 ### Planned
 
@@ -53,7 +52,7 @@ npm run dev
 
 The site opens on <http://localhost:3000>. Before a pull request, run `npm run lint`, `npm run typecheck` and `npm test`.
 
-Shared events stay hidden until AI models approve them. Locally, run `ollama pull qwen3:4b` once, then `npm run review -- auto`. `npm run translate` translates events into English.
+Shared events stay hidden until AI models approve them. Locally, run `ollama pull qwen3:4b` once, then `npm run review -- auto`.
 
 ### Adding a source
 

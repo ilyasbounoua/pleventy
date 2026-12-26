@@ -108,7 +108,6 @@ const fr = {
   source: (name: string, date: string) =>
     `Source : ${name}, vérifié le ${date}`,
   alsoOn: (name: string) => `aussi sur ${name}`,
-  translated: (title: string) => `traduit automatiquement de « ${title} »`,
   soldOut: "Complet",
   communitySource: (date: string) =>
     `Partagé par la communauté, vérifié le ${date}`,
@@ -187,7 +186,8 @@ const en: typeof fr = {
   metaDescription:
     "Events around you, filtered by place, date, category, price and age.",
   tagline: "What's on around you?",
-  coverage: "For now: Paris and its region, and 16 other big French cities.",
+  coverage:
+    "For now: Paris and its region, and 16 other big French cities. Event details are in French.",
   search: "Search",
   searchExample: "Free jazz concert this weekend…",
   chooseLang: "Choose a language",
@@ -268,7 +268,6 @@ const en: typeof fr = {
   until: (date) => `until ${date}`,
   source: (name, date) => `Source: ${name}, checked on ${date}`,
   alsoOn: (name) => `also on ${name}`,
-  translated: (title) => `translated automatically from “${title}”`,
   soldOut: "Sold out",
   communitySource: (date) => `Shared by the community, checked on ${date}`,
   report: "Report",

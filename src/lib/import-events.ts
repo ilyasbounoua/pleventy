@@ -57,12 +57,6 @@ async function importSource(source: Source) {
         age_min = excluded.age_min, age_max = excluded.age_max,
         audience_text = excluded.audience_text, categories = excluded.categories,
         sold_out = excluded.sold_out, search_text = excluded.search_text,
-        title_en = CASE WHEN events.title = excluded.title
-          AND events.summary IS NOT DISTINCT FROM excluded.summary
-          THEN events.title_en END,
-        summary_en = CASE WHEN events.title = excluded.title
-          AND events.summary IS NOT DISTINCT FROM excluded.summary
-          THEN events.summary_en END,
         checked_at = now()
     `;
     await tx`DELETE FROM events WHERE source = ${source.id} AND checked_at < now()`;
