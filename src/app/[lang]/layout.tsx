@@ -12,6 +12,7 @@ const font = Gabarito({ subsets: ["latin", "latin-ext"] });
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   icons: "/macaw.svg",
+  verification: { google: "HJPcxoO9gST5bteVKJQBkXVmK6wA_pi82BfR2DyMFA4" },
 };
 
 export default async function RootLayout({

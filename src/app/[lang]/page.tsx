@@ -128,18 +128,20 @@ export default async function Home({
             {t.searchEverywhere}
           </a>
         )}
-        <div className="results">
-          <EventMap
-            label={t.map}
-            failure={t.mapFailed}
-            search={`?${new URLSearchParams([...query.filter(([key]) => !ORDERING.includes(key)), ["lang", lang]])}`}
-          />
-          <ul>
-            {events.map((event) => (
-              <EventCard key={event.id} lang={lang} event={event} />
-            ))}
-          </ul>
-        </div>
+        {total > 0 && (
+          <div className="results">
+            <EventMap
+              label={t.map}
+              failure={t.mapFailed}
+              search={`?${new URLSearchParams([...query.filter(([key]) => !ORDERING.includes(key)), ["lang", lang]])}`}
+            />
+            <ul>
+              {events.map((event) => (
+                <EventCard key={event.id} lang={lang} event={event} />
+              ))}
+            </ul>
+          </div>
+        )}
         <Pagination
           lang={lang}
           page={page}
