@@ -1,34 +1,35 @@
 import type { Metadata } from "next";
 import { Gabarito } from "next/font/google";
 import { cookies } from "next/headers";
-import { notFound } from "next/navigation";
-import { isLang, messages } from "@/lib/i18n";
+import { messages, readLang } from "@/lib/i18n";
+import { SITE_URL } from "@/lib/seo";
+import { TopButton } from "../top-button";
+import { VisitorCount } from "../visitor-count";
 import "../globals.css";
 
 const font = Gabarito({ subsets: ["latin", "latin-ext"] });
 
-export async function generateMetadata({
-  params,
-}: LayoutProps<"/[lang]">): Promise<Metadata> {
-  const { lang } = await params;
-  if (!isLang(lang)) return {};
-  const { metaTitle: title, metaDescription: description } = messages[lang];
-  return { title, description, icons: "/macaw.svg" };
-}
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  icons: "/macaw.svg",
+};
 
 export default async function RootLayout({
   children,
   params,
 }: LayoutProps<"/[lang]">) {
-  const { lang } = await params;
-  if (!isLang(lang)) notFound();
+  const lang = readLang((await params).lang);
   const theme = (await cookies()).get("theme")?.value;
   return (
     <html
       lang={lang}
       data-theme={theme === "dark" || theme === "light" ? theme : undefined}
     >
-      <body className={font.className}>{children}</body>
+      <body className={font.className}>
+        {children}
+        <TopButton label={messages[lang].backToTop} />
+        <VisitorCount />
+      </body>
     </html>
   );
 }

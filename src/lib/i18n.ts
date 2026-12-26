@@ -1,4 +1,5 @@
 import type { Category } from "./categories.ts";
+import { inCity } from "./cities.ts";
 
 export const LANGS = ["fr", "en"] as const;
 
@@ -11,6 +12,10 @@ export const LANG_NAMES: Record<Lang, string> = {
 
 export function isLang(value: string): value is Lang {
   return LANGS.includes(value as Lang);
+}
+
+export function readLang(value: unknown): Lang {
+  return typeof value === "string" && isLang(value) ? value : "fr";
 }
 
 export function localPath(lang: Lang, path = "/") {
@@ -167,6 +172,31 @@ const fr = {
     distance: "Distance",
   },
   mapFailed: "La carte ne peut pas s'afficher dans ce navigateur.",
+  backToTop: "Revenir en haut",
+  legal: "Mentions légales",
+  legalDescription:
+    "Éditeur, hébergeur, données personnelles, cookies et droits d'auteur de Pleventy.",
+  siteCode: "Code source",
+  contact: "Nous contacter sur GitHub",
+  cities: "Villes",
+  about: "À propos",
+  cityTagline: (city: string) => `Que faire ${inCity(city)} ?`,
+  cityTitle: (city: string) =>
+    `Que faire ${inCity(city)} ? Concerts, spectacles, expos`,
+  cityDescription: (city: string) =>
+    `Concerts, théâtre, expositions, sorties gratuites : tous les événements ${inCity(city)}, à filtrer par date, prix, âge et catégorie.`,
+  categoryTitle: (category: string, city: string | null) =>
+    `${category} ${city ? inCity(city) : "en France"}`,
+  categoryDescription: (category: string, city: string | null) =>
+    `${category} ${city ? inCity(city) : "en France"} : les prochains événements, avec dates, lieux et prix.`,
+  errors: {
+    notFound: "Page introuvable",
+    notFoundHelp: "Cette page n'existe pas ou n'existe plus.",
+    failed: "Le site est momentanément indisponible",
+    failedHelp: "Le problème vient de nous. Réessayez dans quelques instants.",
+    retry: "Réessayer",
+    home: "Voir les événements",
+  },
   createdBy: "Créé par",
   license: "open source (AGPL-3.0)",
   sources: "Sources",
@@ -334,6 +364,29 @@ const en: typeof fr = {
     distance: "Distance",
   },
   mapFailed: "The map can't be shown in this browser.",
+  backToTop: "Back to top",
+  legal: "Legal notice",
+  legalDescription:
+    "Publisher, host, personal data, cookies and copyright for Pleventy.",
+  siteCode: "Source code",
+  contact: "Contact us on GitHub",
+  cities: "Cities",
+  about: "About",
+  cityTagline: (city) => `What's on in ${city}?`,
+  cityTitle: (city) => `What's on in ${city}: concerts, shows, exhibitions`,
+  cityDescription: (city) =>
+    `Concerts, theatre, exhibitions and free things to do: all events in ${city}, filtered by date, price, age and category.`,
+  categoryTitle: (category, city) => `${category} in ${city ?? "France"}`,
+  categoryDescription: (category, city) =>
+    `${category} in ${city ?? "France"}: upcoming events with dates, venues and prices.`,
+  errors: {
+    notFound: "Page not found",
+    notFoundHelp: "This page does not exist, or no longer does.",
+    failed: "The site is temporarily unavailable",
+    failedHelp: "The problem is on our side. Try again in a moment.",
+    retry: "Try again",
+    home: "See the events",
+  },
   createdBy: "Created by",
   license: "open source (AGPL-3.0)",
   sources: "Sources",

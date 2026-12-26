@@ -1,3 +1,4 @@
+import { Globe } from "lucide-react";
 import { LANG_NAMES, LANGS, type Lang, localPath, messages } from "@/lib/i18n";
 import { Dropdown } from "./dropdown";
 import { ThemeButton } from "./theme-button";
@@ -26,10 +27,7 @@ export function Header({
         label={t.chooseLang}
         summary={
           <>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M3 12h18M12 3c3.5 3 3.5 15 0 18M12 3c-3.5 3-3.5 15 0 18" />
-            </svg>
+            <Globe aria-hidden="true" />
             {lang.toUpperCase()}
           </>
         }

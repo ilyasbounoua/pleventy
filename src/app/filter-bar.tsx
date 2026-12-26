@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
   type ChangeEvent,
@@ -74,6 +75,10 @@ export function FilterBar({
     startTransition(() =>
       router.replace(`${localPath(lang)}?${query}`, { scroll: false }),
     );
+    const results = document.getElementById("results");
+    if (results && results.getBoundingClientRect().top < 0) {
+      results.scrollIntoView();
+    }
   }
 
   function clearCategories() {
@@ -163,7 +168,9 @@ export function FilterBar({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
+        <SlidersHorizontal aria-hidden="true" />
         {active > 0 ? t.activeFilters(active) : t.filters}
+        <ChevronDown aria-hidden="true" />
       </button>
       <div className="place">
         <div className="field">

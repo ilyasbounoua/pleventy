@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 
 export function Dropdown({
@@ -49,6 +50,7 @@ export function Dropdown({
     >
       <summary className="button" aria-label={label}>
         {summary}
+        <ChevronDown aria-hidden="true" />
       </summary>
       <div className="menu">{children}</div>
     </details>

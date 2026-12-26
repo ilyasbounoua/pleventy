@@ -1,5 +1,7 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { findEvents, findPlaces } from "@/lib/events";
 import {
   currentDay,
@@ -9,6 +11,8 @@ import {
   withSavedPlace,
 } from "@/lib/filters";
 import { isLang, localPath, messages } from "@/lib/i18n";
+import { describeSearch } from "@/lib/seo";
+import { describeEvents } from "@/lib/structured-data";
 import { EventCard } from "../event-card";
 import { EventMap } from "../event-map";
 import { FilterBar } from "../filter-bar";
@@ -19,6 +23,18 @@ import { SearchBox } from "../search-box";
 import { SortSelect } from "../sort-select";
 
 const ORDERING = ["sort", "direction"];
+
+const loadPlaces = cache(findPlaces);
+
+export async function generateMetadata({
+  params,
+  searchParams,
+}: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLang(lang)) return { title: messages.fr.errors.notFound };
+  const filters = parseFilters(await searchParams, currentDay(TIMEZONE));
+  return describeSearch(lang, filters, await loadPlaces());
+}
 
 export default async function Home({
   params,
@@ -35,7 +51,7 @@ export default async function Home({
   );
   const [events, places] = await Promise.all([
     findEvents(filters),
-    findPlaces(),
+    loadPlaces(),
   ]);
 
   const { page, ...criteria } = filters;
@@ -63,13 +79,15 @@ export default async function Home({
       !ORDERING.includes(key) &&
       String(value) !== String(defaults[key as keyof typeof defaults]),
   );
+  const city = places.find(({ value }) => value === filters.place)?.label;
+  const heading = city ? t.cityTagline(city) : t.tagline;
   const located = filters.place !== null || filters.lat !== null;
 
   return (
     <>
       <div className="hero">
         <Header lang={lang} search={current} />
-        <h1>{t.tagline}</h1>
+        <h1>{heading}</h1>
         <p>{t.coverage}</p>
         <SearchBox
           lang={lang}
@@ -86,7 +104,7 @@ export default async function Home({
           places={places}
           today={today}
         />
-        <div className="summary">
+        <div className="summary" id="results">
           <output className="count">
             {total === 0 ? t.noEvents : t.events(total)}
           </output>
@@ -129,6 +147,9 @@ export default async function Home({
           query={query}
         />
       </main>
+      <script type="application/ld+json">
+        {describeEvents(heading, events)}
+      </script>
       <Footer lang={lang} />
     </>
   );

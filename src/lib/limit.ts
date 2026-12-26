@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { sql } from "./db.ts";
 
+export async function clearUses() {
+  await sql`DELETE FROM uses WHERE expires_at <= now()`;
+}
+
 export function createLimiter(name: string, max: number, windowMs: number) {
   return async (key: string, record = true) => {
     const id = createHash("sha256").update(`${name} ${key}`).digest("hex");

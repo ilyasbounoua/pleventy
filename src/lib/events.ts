@@ -1,5 +1,6 @@
 import type { PriceType } from "../sources/types.ts";
 import type { Category } from "./categories.ts";
+import { MAIN_CITIES } from "./cities.ts";
 import { sql } from "./db.ts";
 import { type Filters, PAGE_SIZE, TIMEZONE } from "./filters.ts";
 import { districtNumber, simplify } from "./places.ts";
@@ -202,26 +203,6 @@ export async function findSourceStats() {
     GROUP BY source
   `;
 }
-
-const MAIN_CITIES = [
-  "Paris",
-  "Marseille",
-  "Lyon",
-  "Toulouse",
-  "Nantes",
-  "Bordeaux",
-  "Lille",
-  "Rennes",
-  "Strasbourg",
-  "Montpellier",
-  "Rouen",
-  "Grenoble",
-  "Clermont-Ferrand",
-  "Brest",
-  "Caen",
-  "Tours",
-  "Dijon",
-];
 
 export type Place = { value: string; label: string };
 

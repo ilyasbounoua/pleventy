@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type Lang, localPath, messages } from "@/lib/i18n";
 import { pageItems } from "@/lib/pagination";
 
@@ -20,7 +21,12 @@ export function Pagination({
 
   return (
     <nav className="pages" aria-label={t.pages}>
-      {page > 1 && <a href={url(page - 1)}>{t.previous}</a>}
+      {page > 1 && (
+        <a href={url(page - 1)}>
+          <ChevronLeft aria-hidden="true" />
+          {t.previous}
+        </a>
+      )}
       {pageItems(page, count).map((item) =>
         item.type === "gap" ? (
           <span key={`gap-${item.after}`}>…</span>
@@ -34,7 +40,12 @@ export function Pagination({
           </a>
         ),
       )}
-      {page < count && <a href={url(page + 1)}>{t.next}</a>}
+      {page < count && (
+        <a href={url(page + 1)}>
+          {t.next}
+          <ChevronRight aria-hidden="true" />
+        </a>
+      )}
       <form action={path}>
         {query.map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />

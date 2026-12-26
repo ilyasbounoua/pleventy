@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findSourceStats } from "@/lib/events";
 import { createFormatter } from "@/lib/format";
-import { isLang, localPath, messages } from "@/lib/i18n";
+import { isLang, localPath, messages, readLang } from "@/lib/i18n";
+import { describePage } from "@/lib/seo";
 import {
   COMMUNITY,
   EVENT_SOURCES,
@@ -12,6 +14,19 @@ import { Footer } from "../../footer";
 import { Header } from "../../header";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[lang]/sources">): Promise<Metadata> {
+  const lang = readLang((await params).lang);
+  const t = messages[lang];
+  return describePage({
+    lang,
+    path: "/sources",
+    title: t.sources,
+    description: t.sourcesIntro,
+  });
+}
 
 export default async function Sources({
   params,

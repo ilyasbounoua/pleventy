@@ -5,6 +5,7 @@ import { CATEGORIES } from "@/lib/categories";
 import type { Draft } from "@/lib/extract";
 import { type Lang, messages } from "@/lib/i18n";
 import { type ShareState, shareEvent } from "./actions";
+import { Select } from "./select";
 
 const START: ShareState = { url: "", draft: null, errors: [] };
 
@@ -56,15 +57,19 @@ export function ShareForm({ lang }: { lang: Lang }) {
               defaultValue={draft.description}
             />
           </label>
-          <label>
+          <label htmlFor="category">
             {t.shareCategory}
-            <select name="category" defaultValue={draft.category || "other"}>
+            <Select
+              id="category"
+              name="category"
+              defaultValue={draft.category || "other"}
+            >
               {CATEGORIES.map((category) => (
                 <option key={category} value={category}>
                   {t.categories[category]}
                 </option>
               ))}
-            </select>
+            </Select>
           </label>
           <div className="row">
             {field("start", t.start, {
@@ -86,13 +91,17 @@ export function ShareForm({ lang }: { lang: Lang }) {
             {field("city", t.city, { required: true, maxLength: 100 })}
           </div>
           <div className="row">
-            <label>
+            <label htmlFor="priceType">
               {t.priceType}
-              <select name="priceType" defaultValue={draft.priceType}>
+              <Select
+                id="priceType"
+                name="priceType"
+                defaultValue={draft.priceType}
+              >
                 <option value="">{t.priceUnknown}</option>
                 <option value="free">{t.free}</option>
                 <option value="paid">{t.paid}</option>
-              </select>
+              </Select>
             </label>
             {field("priceMin", t.priceMin, {
               type: "number",

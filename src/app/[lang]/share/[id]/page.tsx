@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findSubmission } from "@/lib/community";
 import { isLang, messages } from "@/lib/i18n";
 import { REJECTIONS } from "@/lib/reviewer";
 import { Footer } from "../../../footer";
 import { Header } from "../../../header";
+
+export const metadata: Metadata = {
+  title: "Pleventy",
+  robots: { index: false },
+};
 
 export default async function Submission({
   params,

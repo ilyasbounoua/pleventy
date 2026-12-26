@@ -1,9 +1,11 @@
 "use client";
 
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { type Direction, SORTS, type Sort } from "@/lib/filters";
 import { type Lang, localPath, messages } from "@/lib/i18n";
+import { Select } from "./select";
 
 export function SortSelect({
   lang,
@@ -34,7 +36,7 @@ export function SortSelect({
   return (
     <div className="sort" aria-busy={pending}>
       <label htmlFor="sort">{t.sortBy}</label>
-      <select
+      <Select
         id="sort"
         key={sort}
         name="sort"
@@ -47,7 +49,7 @@ export function SortSelect({
             {t.sorts[name]}
           </option>
         ))}
-      </select>
+      </Select>
       <input type="hidden" name="direction" form="filters" value={direction} />
       {sort !== "mix" && (
         <button
@@ -56,7 +58,11 @@ export function SortSelect({
           aria-label={t.directions[direction]}
           onClick={() => change(sort, direction === "asc" ? "desc" : "asc")}
         >
-          {direction === "asc" ? "↑" : "↓"}
+          {direction === "asc" ? (
+            <ArrowUp aria-hidden="true" />
+          ) : (
+            <ArrowDown aria-hidden="true" />
+          )}
         </button>
       )}
     </div>

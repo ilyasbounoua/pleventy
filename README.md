@@ -32,6 +32,7 @@ No ads, no account.
 - Source and last check date on every event
 - Event sharing: paste a link, and it is published after review
 - Requests for cities not covered yet
+- Visits counted without cookies
 - French and English, light and dark themes
 
 ### Planned
@@ -75,5 +76,7 @@ Maps and places:
 - [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL, served by [OpenFreeMap](https://openfreemap.org)
 - [Base Adresse Nationale](https://adresse.data.gouv.fr/), Licence Ouverte 2.0
 - [GeoNames](https://www.geonames.org/), CC BY 4.0, through [Open-Meteo](https://open-meteo.com)
+
+Icons: [Lucide](https://lucide.dev), ISC
 
 Font: [Gabarito](https://fonts.google.com/specimen/Gabarito), SIL Open Font License 1.1

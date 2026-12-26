@@ -1,0 +1,61 @@
+import {
+  BookOpen,
+  CalendarDays,
+  Clapperboard,
+  Dices,
+  Drama,
+  FlaskConical,
+  Footprints,
+  Hammer,
+  HeartHandshake,
+  HeartPulse,
+  Landmark,
+  Laugh,
+  Leaf,
+  type LucideIcon,
+  Martini,
+  MessagesSquare,
+  Music,
+  Palette,
+  PartyPopper,
+  Rainbow,
+  Store,
+  Tent,
+  ToyBrick,
+  Trophy,
+  Utensils,
+} from "lucide-react";
+import type { Category } from "@/lib/categories";
+
+const ICONS: Record<Category, LucideIcon> = {
+  music: Music,
+  festival: PartyPopper,
+  theatre: Drama,
+  comedy: Laugh,
+  dance: Drama,
+  circus: Tent,
+  exhibition: Palette,
+  cinema: Clapperboard,
+  books: BookOpen,
+  talk: MessagesSquare,
+  science: FlaskConical,
+  history: Landmark,
+  workshop: Hammer,
+  leisure: Dices,
+  sport: Trophy,
+  wellbeing: HeartPulse,
+  walk: Footprints,
+  nature: Leaf,
+  food: Utensils,
+  market: Store,
+  nightlife: Martini,
+  kids: ToyBrick,
+  solidarity: HeartHandshake,
+  lgbt: Rainbow,
+  other: CalendarDays,
+};
+
+export function CategoryIcon({ category }: { category: Category }) {
+  const Icon = ICONS[category];
+  return <Icon aria-hidden="true" />;
+}
