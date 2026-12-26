@@ -51,7 +51,7 @@ const ONLINE = 2;
 const TEXT_RULES: [Category, RegExp][] = [
   [
     "music",
-    /\b(concerts?|musi(que|cal|caux)\w*|jazz|rock|pop|rap|hip.?hop|electro|électro|techno|house|soul|funk|blues|folk|metal|punk|reggae|opéra|orchestre|symphoni\w+|récital|chorale?s?|chansons?|gospel|tribute|quartet|quintet|trio|jam session|piano|album|tournée|dj|classical|r&b)\b/i,
+    /\b(concerts?|musi(que|cal|caux)\w*|jazz|rock|pop|rap|hip.?hop|electro|électro|techno|house|soul|funk|blues|folk|metal|punk|reggae|opéra|orchestre|symphoni\w+|récital|chorale?s?|chansons?|gospel|tribute|quartet|quintet|trio|jam session|piano|album|dj|classical|r&b)\b/i,
   ],
   ["festival", /\bfestivals?\b/i],
   [
@@ -190,12 +190,18 @@ export function createTownFinder(towns: Town[]): FindTown {
 }
 
 export function inferCategories(text: string, venue: string): Category[] {
-  const match = (rules: [Category, RegExp][], value: string) =>
-    rules.filter(([, rule]) => rule.test(value)).map(([name]) => name);
-  const found = match(TEXT_RULES, text.replaceAll("’", "'"));
+  const plain = text.replaceAll("’", "'");
+  const found = TEXT_RULES.map(([name, rule]) => ({
+    name,
+    at: plain.search(rule),
+  }))
+    .filter(({ at }) => at >= 0)
+    .toSorted((a, b) => a.at - b.at)
+    .map(({ name }) => name);
   if (found.length > 0) return found.slice(0, 3);
-  const guessed = match(VENUE_RULES, venue).slice(0, 1);
-  return guessed.length > 0 ? guessed : ["other"];
+  const byVenue = VENUE_RULES.find(([, rule]) => rule.test(venue));
+  if (byVenue) return [byVenue[0]];
+  return [/\btournée\b/i.test(plain) ? "music" : "other"];
 }
 
 export function readConditions(text: string | null) {
@@ -231,7 +237,7 @@ function toEvent(
   const postalCode = record.location_postalcode ?? "";
   const town = findTown(record.location_city ?? "", postalCode);
   const title = (record.title_fr ?? "").trim();
-  const text = [title, record.description_fr, ...(record.keywords_fr ?? [])];
+  const text = [...(record.keywords_fr ?? []), title, record.description_fr];
   const maxAge = record.age_max;
 
   return {

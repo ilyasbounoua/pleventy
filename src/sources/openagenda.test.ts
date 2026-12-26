@@ -33,6 +33,17 @@ test("guesses categories from the text, then from the venue", () => {
   assert.deepEqual(inferCategories("Soirée jazz", "Bar"), ["music"]);
   assert.deepEqual(inferCategories("Machin", "Théâtre du Nord"), ["theatre"]);
   assert.deepEqual(inferCategories("Machin", "Salle"), ["other"]);
+  assert.deepEqual(
+    inferCategories("exposition Matisse, la symphonie des couleurs", "Bassins"),
+    ["exhibition", "music"],
+  );
+  assert.deepEqual(inferCategories("Dupont - Tournée", "Théâtre du Nord"), [
+    "theatre",
+  ]);
+  assert.deepEqual(inferCategories("Dupont - Tournée", "Salle"), ["music"]);
+  assert.deepEqual(inferCategories("Machin", "Théâtre du Point Virgule"), [
+    "comedy",
+  ]);
 });
 
 test("drops positions outside the area", () => {
