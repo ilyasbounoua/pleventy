@@ -1,17 +1,7 @@
+import { askModel, REVIEWERS } from "./models.ts";
 import { htmlToText } from "./parse.ts";
 import { simplify } from "./places.ts";
 
-const {
-  CLOUDFLARE_ACCOUNT_ID,
-  CLOUDFLARE_API_TOKEN,
-  OLLAMA_URL = "http://127.0.0.1:11434",
-} = process.env;
-const API = CLOUDFLARE_API_TOKEN
-  ? `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1`
-  : `${OLLAMA_URL}/v1`;
-const MODELS = CLOUDFLARE_API_TOKEN
-  ? ["@cf/openai/gpt-oss-20b", "@cf/meta/llama-3.3-70b-instruct-fp8-fast"]
-  : [process.env.REVIEW_MODEL ?? "qwen3:4b"];
 const PAGE_CHARS = 2500;
 const MIN_TITLE_MATCH = 0.6;
 
@@ -130,31 +120,14 @@ const SCHEMA = {
 };
 
 async function classify(model: string, content: object): Promise<Category> {
-  const response = await fetch(`${API}/chat/completions`, {
-    method: "POST",
-    signal: AbortSignal.timeout(60_000),
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${CLOUDFLARE_API_TOKEN ?? "local"}`,
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0,
-      max_tokens: 1000,
-      reasoning_effort: CLOUDFLARE_API_TOKEN ? "low" : "none",
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: "review", strict: true, schema: SCHEMA },
-      },
-      messages: [
-        { role: "system", content: INSTRUCTIONS },
-        { role: "user", content: `${JSON.stringify(content)} /no_think` },
-      ],
-    }),
+  const { category } = await askModel({
+    model,
+    instructions: INSTRUCTIONS,
+    content,
+    schema: SCHEMA,
+    maxTokens: 1000,
+    timeoutMs: 60_000,
   });
-  if (!response.ok) throw new Error(`Review model: HTTP ${response.status}`);
-  const { choices } = await response.json();
-  const { category } = JSON.parse(choices[0].message.content);
   return CATEGORIES.includes(category) ? category : "unclear";
 }
 
@@ -192,7 +165,9 @@ export async function judge(
   const answers: Category[] = [];
   for (const content of contents) {
     answers.push(
-      ...(await Promise.all(MODELS.map((model) => classify(model, content)))),
+      ...(await Promise.all(
+        REVIEWERS.map((model) => classify(model, content)),
+      )),
     );
     if (
       !answers.includes("public_event") &&

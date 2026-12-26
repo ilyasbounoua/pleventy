@@ -10,7 +10,9 @@ export type EventRow = {
   source: string;
   url: string;
   title: string;
+  titleEn: string | null;
   summary: string | null;
+  summaryEn: string | null;
   venue: string | null;
   address: string | null;
   city: string | null;
@@ -92,7 +94,8 @@ function matching(filters: Filters) {
 function columns(filters: Filters) {
   const here = position(filters);
   return sql`
-      e.id, e.source, e.url, e.title, e.summary, e.venue, e.address, e.city, e.categories,
+      e.id, e.source, e.url, e.title, e.summary,
+      e.title_en AS "titleEn", e.summary_en AS "summaryEn", e.venue, e.address, e.city, e.categories,
       e.sold_out AS "soldOut",
       ARRAY(
         SELECT DISTINCT ON (source) jsonb_build_object('source', source, 'url', url)
@@ -124,6 +127,7 @@ export type DetailsRow = Pick<
   EventRow,
   | "url"
   | "title"
+  | "titleEn"
   | "startDate"
   | "endDate"
   | "nextSession"
@@ -136,7 +140,7 @@ export type DetailsRow = Pick<
 export async function findDetails(ids: string[], filters: Filters) {
   return sql<DetailsRow[]>`
     SELECT
-      e.url, e.title, e.start_date::text AS "startDate",
+      e.url, e.title, e.title_en AS "titleEn", e.start_date::text AS "startDate",
       e.end_date::text AS "endDate", s.starts_at AS "nextSession",
       e.is_one_off AS "isOneOff", e.price_type AS "priceType",
       e.price_min::float8 AS "priceMin", e.price_max::float8 AS "priceMax"
@@ -172,6 +176,16 @@ const MAIN_CITIES = [
   "Nantes",
   "Bordeaux",
   "Lille",
+  "Rennes",
+  "Strasbourg",
+  "Montpellier",
+  "Rouen",
+  "Grenoble",
+  "Clermont-Ferrand",
+  "Brest",
+  "Caen",
+  "Tours",
+  "Dijon",
 ];
 
 export type Place = { value: string; label: string };

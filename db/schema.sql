@@ -8,7 +8,9 @@ CREATE TABLE IF NOT EXISTS events (
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
   url text NOT NULL,
   title text NOT NULL,
+  title_en text,
   summary text,
+  summary_en text,
   venue text,
   address text,
   city text,
@@ -66,3 +68,10 @@ CREATE TABLE IF NOT EXISTS uses (
 CREATE INDEX IF NOT EXISTS uses_id_idx ON uses (id);
 
 CREATE INDEX IF NOT EXISTS uses_expires_at_idx ON uses (expires_at);
+
+CREATE TABLE IF NOT EXISTS imports (
+  source text PRIMARY KEY,
+  succeeded_at timestamptz,
+  failed_at timestamptz,
+  error text
+);

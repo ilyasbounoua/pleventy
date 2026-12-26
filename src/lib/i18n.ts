@@ -25,7 +25,7 @@ const fr = {
     "Des événements autour de vous, filtrés par lieu, date, catégorie, prix et âge.",
   tagline: "Que faire autour de vous ?",
   coverage:
-    "Pour l'instant : Île-de-France, Marseille, Lyon, Toulouse, Nantes, Bordeaux et Lille.",
+    "Pour l'instant : l'Île-de-France et 16 autres grandes villes de France.",
   search: "Chercher",
   searchExample: "Concert jazz ce week-end, gratuit…",
   chooseLang: "Choisir la langue",
@@ -108,6 +108,7 @@ const fr = {
   source: (name: string, date: string) =>
     `Source : ${name}, vérifié le ${date}`,
   alsoOn: (name: string) => `aussi sur ${name}`,
+  translated: (title: string) => `traduit automatiquement de « ${title} »`,
   soldOut: "Complet",
   communitySource: (date: string) =>
     `Partagé par la communauté, vérifié le ${date}`,
@@ -186,8 +187,7 @@ const en: typeof fr = {
   metaDescription:
     "Events around you, filtered by place, date, category, price and age.",
   tagline: "What's on around you?",
-  coverage:
-    "For now: Paris and its region, Marseille, Lyon, Toulouse, Nantes, Bordeaux and Lille.",
+  coverage: "For now: Paris and its region, and 16 other big French cities.",
   search: "Search",
   searchExample: "Free jazz concert this weekend…",
   chooseLang: "Choose a language",
@@ -268,6 +268,7 @@ const en: typeof fr = {
   until: (date) => `until ${date}`,
   source: (name, date) => `Source: ${name}, checked on ${date}`,
   alsoOn: (name) => `also on ${name}`,
+  translated: (title) => `translated automatically from “${title}”`,
   soldOut: "Sold out",
   communitySource: (date) => `Shared by the community, checked on ${date}`,
   report: "Report",

@@ -57,6 +57,12 @@ async function importSource(source: Source) {
         age_min = excluded.age_min, age_max = excluded.age_max,
         audience_text = excluded.audience_text, categories = excluded.categories,
         sold_out = excluded.sold_out, search_text = excluded.search_text,
+        title_en = CASE WHEN events.title = excluded.title
+          AND events.summary IS NOT DISTINCT FROM excluded.summary
+          THEN events.title_en END,
+        summary_en = CASE WHEN events.title = excluded.title
+          AND events.summary IS NOT DISTINCT FROM excluded.summary
+          THEN events.summary_en END,
         checked_at = now()
     `;
     await tx`DELETE FROM events WHERE source = ${source.id} AND checked_at < now()`;
@@ -79,16 +85,36 @@ async function importSource(source: Source) {
   console.log(`${source.id}: ${events.length} events`);
 }
 
-export async function importEvents() {
+async function findFresh() {
+  const rows = await sql<{ source: string }[]>`
+    SELECT source FROM imports WHERE succeeded_at > now() - interval '12 hours'
+  `;
+  return rows.map(({ source }) => source);
+}
+
+export async function importEvents(onlyStale = false) {
+  const fresh = onlyStale ? await findFresh() : [];
+  const stale = sources.filter(({ id }) => !fresh.includes(id));
   const failed: string[] = [];
-  for (const source of sources) {
+  for (const source of stale) {
     try {
       await importSource(source);
+      await sql`
+        INSERT INTO imports (source, succeeded_at) VALUES (${source.id}, now())
+        ON CONFLICT (source) DO UPDATE SET succeeded_at = now()
+      `;
     } catch (error) {
       console.error(`${source.id} failed:`, error);
       failed.push(source.id);
+      await sql`
+        INSERT INTO imports (source, failed_at, error)
+        VALUES (${source.id}, now(), ${String(error)})
+        ON CONFLICT (source) DO UPDATE SET failed_at = now(), error = excluded.error
+      `;
     }
   }
-  console.log(`${await markDuplicates()} duplicates hidden`);
+  if (failed.length < stale.length) {
+    console.log(`${await markDuplicates()} duplicates hidden`);
+  }
   return failed;
 }

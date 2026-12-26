@@ -8,7 +8,7 @@
   },
   "schedules": {
     "daily": {
-      "schedule": "0 4 * * *",
+      "schedule": "0 4-8 * * *",
       "timezone": "Europe/Paris",
       "function": "api/daily"
     }

@@ -10,6 +10,7 @@
     "format": "biome format --write",
     "test": "node --test \"src/**/*.test.ts\"",
     "import": "node --env-file=.env src/import.ts",
+    "translate": "node --env-file=.env src/translate.ts",
     "db:setup": "docker compose up -d --wait && docker compose exec -T db psql -v ON_ERROR_STOP=1 -U pleventy pleventy < db/schema.sql",
     "typecheck": "next typegen && tsc --noEmit",
     "review": "node --env-file=.env src/review.ts"

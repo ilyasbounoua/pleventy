@@ -354,8 +354,9 @@ export const openAgendaCities = createOpenAgenda({
   dataset:
     "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/evenements-publics-openagenda",
   towns: "",
-  postalCodes: /^(01|13|31|33|38|44|59|62|69)\d{3}$/,
-  bounds: { south: 42, north: 51.5, west: -5, east: 8 },
+  postalCodes:
+    /^(01|13|14|21|27|29|31|33|34|35|37|38|44|59|62|63|67|69|76)\d{3}$/,
+  bounds: { south: 42, north: 51.5, west: -5, east: 8.1 },
   centers: [
     [5.3698, 43.2965],
     [4.8357, 45.764],
@@ -363,5 +364,15 @@ export const openAgendaCities = createOpenAgenda({
     [-1.5536, 47.2184],
     [-0.5792, 44.8378],
     [3.0573, 50.6292],
+    [-1.6778, 48.1173],
+    [7.7521, 48.5734],
+    [3.8767, 43.6108],
+    [1.0993, 49.4431],
+    [5.7245, 45.1885],
+    [3.087, 45.7772],
+    [-4.4861, 48.3904],
+    [-0.3707, 49.1829],
+    [0.6848, 47.3941],
+    [5.0415, 47.322],
   ],
 });

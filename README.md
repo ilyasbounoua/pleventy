@@ -7,11 +7,11 @@
 [![Live: pleventy.vercel.app](https://img.shields.io/badge/live-pleventy.vercel.app-1857B8?style=for-the-badge&labelColor=0F5A3D)](https://pleventy.vercel.app)
 [![CI](https://img.shields.io/github/actions/workflow/status/ilyasbounoua/pleventy/ci.yml?branch=master&label=CI&style=for-the-badge&labelColor=0F5A3D)](https://github.com/ilyasbounoua/pleventy/actions/workflows/ci.yml)
 [![Licence: AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-C8161D?style=for-the-badge&labelColor=0F5A3D)](LICENSE)
-![Coverage: 7 French cities](https://img.shields.io/badge/coverage-7_French_cities-E8C95A?style=for-the-badge&labelColor=0F5A3D)
+![Coverage: 17 French cities](https://img.shields.io/badge/coverage-17_French_cities-E8C95A?style=for-the-badge&labelColor=0F5A3D)
 
 </div>
 
-A free and open source website that gathers the events around you in one place, starting with Paris and its region, Marseille, Lyon, Toulouse, Nantes, Bordeaux and Lille.
+A free and open source website that gathers the events around you in one place, starting with Paris, its region and 16 other big French cities.
 
 No ads, no account.
 
@@ -32,7 +32,8 @@ No ads, no account.
 - Source and last check date on every event
 - Event sharing: paste a link, and it is published after review
 - Requests for cities not covered yet
-- French and English, light and dark themes
+- French and English, with event texts translated automatically
+- Light and dark themes
 
 ### Planned
 
@@ -52,7 +53,7 @@ npm run dev
 
 The site opens on <http://localhost:3000>. Before a pull request, run `npm run lint`, `npm run typecheck` and `npm test`.
 
-Shared events stay hidden until AI models approve them. Locally, run `ollama pull qwen3:4b` once, then `npm run review -- auto`.
+Shared events stay hidden until AI models approve them. Locally, run `ollama pull qwen3:4b` once, then `npm run review -- auto`. `npm run translate` translates events into English.
 
 ### Adding a source
 
