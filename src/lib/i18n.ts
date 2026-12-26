@@ -159,8 +159,9 @@ const fr = {
   statusHelp: "Gardez l'adresse de cette page pour suivre la décision.",
   map: "Carte des événements",
   sortBy: "Trier par",
+  directions: { asc: "Ordre croissant", desc: "Ordre décroissant" },
   sorts: {
-    mix: "Un peu de tout",
+    mix: "Mix",
     date: "Date",
     price: "Prix",
     distance: "Distance",
@@ -325,8 +326,9 @@ const en: typeof fr = {
   statusHelp: "Keep this page's address to follow the decision.",
   map: "Map of events",
   sortBy: "Sort by",
+  directions: { asc: "Ascending order", desc: "Descending order" },
   sorts: {
-    mix: "A bit of everything",
+    mix: "Mix",
     date: "Date",
     price: "Price",
     distance: "Distance",

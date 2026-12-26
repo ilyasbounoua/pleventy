@@ -16,6 +16,8 @@ export const SORTS = ["mix", "date", "price", "distance"] as const;
 
 export type Sort = (typeof SORTS)[number];
 
+export type Direction = "asc" | "desc";
+
 export type Filters = {
   q: string;
   from: string;
@@ -30,6 +32,7 @@ export type Filters = {
   lon: number | null;
   radius: number;
   sort: Sort;
+  direction: Direction;
   page: number;
 };
 
@@ -92,6 +95,7 @@ export function parseFilters(params: SearchParams, today: string): Filters {
   const lat = readNumber(params.lat, -90, 90);
   const lon = readNumber(params.lon, -180, 180);
   const located = lat !== null && lon !== null;
+  const sort = readSort(params.sort, located);
   return {
     q: typeof params.q === "string" ? params.q.trim().slice(0, 100) : "",
     from,
@@ -114,7 +118,8 @@ export function parseFilters(params: SearchParams, today: string): Filters {
     lat: located ? lat : null,
     lon: located ? lon : null,
     radius: readNumber(params.radius, 1, 50) ?? 5,
-    sort: readSort(params.sort, located),
+    sort,
+    direction: sort !== "mix" && params.direction === "desc" ? "desc" : "asc",
     page: Math.floor(readNumber(params.page, 1, 10_000) ?? 1),
   };
 }

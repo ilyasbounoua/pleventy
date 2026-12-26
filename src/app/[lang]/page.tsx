@@ -18,6 +18,8 @@ import { Pagination } from "../pagination";
 import { SearchBox } from "../search-box";
 import { SortSelect } from "../sort-select";
 
+const ORDERING = ["sort", "direction"];
+
 export default async function Home({
   params,
   searchParams,
@@ -58,7 +60,7 @@ export default async function Home({
   const defaults = parseFilters({}, today);
   const isFiltered = Object.entries(criteria).some(
     ([key, value]) =>
-      key !== "sort" &&
+      !ORDERING.includes(key) &&
       String(value) !== String(defaults[key as keyof typeof defaults]),
   );
   const located = filters.place !== null || filters.lat !== null;
@@ -97,6 +99,7 @@ export default async function Home({
             <SortSelect
               lang={lang}
               sort={filters.sort}
+              direction={filters.direction}
               located={filters.lat !== null}
               query={query}
             />
@@ -111,7 +114,7 @@ export default async function Home({
           <EventMap
             label={t.map}
             failure={t.mapFailed}
-            search={`?${new URLSearchParams([...query.filter(([key]) => key !== "sort"), ["lang", lang]])}`}
+            search={`?${new URLSearchParams([...query.filter(([key]) => !ORDERING.includes(key)), ["lang", lang]])}`}
           />
           <ul>
             {events.map((event) => (

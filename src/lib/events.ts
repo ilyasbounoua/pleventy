@@ -111,15 +111,20 @@ function columns(filters: Filters) {
 
 const SOONEST = sql`e."isOneOff" DESC, e."nextSession" NULLS LAST, e."endDate", e.id`;
 
-function order({ sort, q, categories }: Filters) {
-  if (sort === "date") return sql`e.day, ${SOONEST}`;
+function order({ sort, direction, q, categories }: Filters) {
+  const way = direction === "desc" ? sql`DESC NULLS LAST` : sql`ASC NULLS LAST`;
+  if (sort === "date") {
+    return sql`
+      e.day ${way}, e."isOneOff" DESC, e."nextSession" ${way}, e."endDate", e.id
+    `;
+  }
   if (sort === "price") {
     return sql`
-      CASE WHEN e."priceType" = 'free' THEN 0 ELSE e."priceMin" END NULLS LAST,
+      CASE WHEN e."priceType" = 'free' THEN 0 ELSE e."priceMin" END ${way},
       ${SOONEST}
     `;
   }
-  if (sort === "distance") return sql`e.distance NULLS LAST, ${SOONEST}`;
+  if (sort === "distance") return sql`e.distance ${way}, ${SOONEST}`;
   const best = q
     ? sql`strict_word_similarity(${simplify(q)}, e.title) >= 0.5 DESC,`
     : sql``;

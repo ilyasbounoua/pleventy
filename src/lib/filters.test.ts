@@ -103,3 +103,11 @@ test("sorts by distance only near a position", () => {
   assert.equal(read({ sort: "distance" }), "mix");
   assert.equal(read({ sort: "distance", lat: "48.8", lon: "2.3" }), "distance");
 });
+
+test("reads the direction, except for the mix", () => {
+  const read = (sort: string, direction: string) =>
+    parseFilters({ sort, direction }, today).direction;
+  assert.equal(read("price", "desc"), "desc");
+  assert.equal(read("price", "sideways"), "asc");
+  assert.equal(read("mix", "desc"), "asc");
+});
